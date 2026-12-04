@@ -317,6 +317,10 @@ const VENUE_CITY: Record<string, string> = {
   'Råda Rum': 'Mölnlycke',
   Biografbaren: 'Eskilstuna',
   'Solna Folkets Hus': 'Solna',
+  'Heby Folkets hus': 'Heby',
+  Redbergskyrkan: 'Göteborg',
+  'Sofia Albertina kyrka': 'Landskrona',
+  'Teatern – Kulturcentrum': 'Sandviken',
   // Festivals used as venue
   'Ystad Sweden Jazz Festival': 'Ystad',
   'Umeå Jazzfestival': 'Umeå',
