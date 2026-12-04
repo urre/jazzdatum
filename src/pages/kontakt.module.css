@@ -1,38 +1,54 @@
+.main {
+  min-width: 0;
+  padding: var(--space-8);
+}
+
 .content {
-  max-width: 760px;
+  max-width: 640px;
 }
 
 .title {
   font-size: clamp(1.9rem, 5vw, 2.6rem);
+  line-height: 1.1;
   margin-bottom: var(--space-3);
 }
 
 .lead {
   color: var(--color-ink-soft);
+  font-size: 1.1rem;
+  line-height: 1.55;
+  margin-bottom: var(--space-6);
+}
+
+.mail {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
   font-size: 1.05rem;
-  margin-bottom: var(--space-4);
+  font-weight: 700;
+  color: var(--color-ink);
+  text-decoration: none;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  padding: var(--space-3) var(--space-5);
+  transition: background 0.15s ease, color 0.15s ease;
 }
 
-.contact {
-  font-size: 1rem;
-  font-weight: 600;
-  margin-bottom: var(--space-8);
+@media (hover: hover) and (pointer: fine) {
+  .mail:hover {
+    color: var(--color-accent);
+    background: var(--color-bg-grey);
+  }
 }
 
-.contact a {
-  color: var(--color-accent);
+.hint {
+  margin-top: var(--space-4);
+  color: var(--color-ink-soft);
+  font-size: 0.95rem;
 }
 
-.formWrap {
-  background: var(--color-surface);
-  overflow: hidden;
-}
-
-.form {
-  display: block;
-  width: 100%;
-  /* Google Forms can't auto-size cross-origin; this fits the (short) form on
-     desktop and leaves a little slack for mobile's taller stacked layout. */
-  height: 980px;
-  border: 0;
+@media (max-width: 900px) {
+  .main {
+    padding: var(--space-5);
+  }
 }

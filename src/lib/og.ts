@@ -7,6 +7,8 @@ import { Resvg } from '@resvg/resvg-js';
 
 export const OG_WIDTH = 1200;
 export const OG_HEIGHT = 630;
+const PAD_X = 72;
+const PAD_Y = 64;
 
 const require = createRequire(import.meta.url);
 const fontFile = (name: string) =>
@@ -34,26 +36,33 @@ const h = (type: string, style: Record<string, unknown>, ...children: unknown[])
   type,
   props: { style, children: children.length === 1 ? children[0] : children },
 });
-
-/** The favicon's "J" mark. */
-const mark = (color: string, size: number) => ({
-  type: 'svg',
+/** Inline SVG markup as an <img>, so resvg gets full SVG (defs, gradients). */
+const svgImg = (markup: string, width: number, height: number, style: Record<string, unknown> = {}) => ({
+  type: 'img',
   props: {
-    width: size,
-    height: size,
-    viewBox: '0 0 512 512',
-    children: {
-      type: 'path',
-      props: {
-        d: 'M344 120 V285 a90 90 0 0 1 -180 0',
-        fill: 'none',
-        stroke: color,
-        'stroke-width': 72,
-        'stroke-linecap': 'round',
-      },
-    },
+    src: `data:image/svg+xml;base64,${Buffer.from(markup).toString('base64')}`,
+    width,
+    height,
+    style,
   },
 });
+
+// ---- Colour helpers ----
+const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+const toHex = (c: number[]) => `#${c.map((n) => Math.round(n).toString(16).padStart(2, '0')).join('')}`;
+const mix = (a: string, b: string, t: number) => {
+  const [x, y] = [rgb(a), rgb(b)];
+  return toHex(x.map((v, i) => v + (y[i] - v) * t));
+};
+const rgba = (hex: string, a: number) => `rgba(${rgb(hex).join(',')},${a})`;
+
+/** The favicon's "J" mark. */
+const mark = (color: string, size: number) =>
+  svgImg(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path d="M344 120 V285 a90 90 0 0 1 -180 0" fill="none" stroke="${color}" stroke-width="72" stroke-linecap="round"/></svg>`,
+    size,
+    size
+  );
 
 const brand = (color: string) =>
   h(
@@ -68,14 +77,34 @@ async function render(tree: Node): Promise<Buffer> {
   return new Resvg(svg, { fitTo: { mode: 'width', value: OG_WIDTH } }).render().asPng();
 }
 
-/** Shrink long artist names so they fit in at most three lines. */
+/** Root frame. satori is content-box, so subtract the padding from the size. */
+const frame = (style: Record<string, unknown>, ...children: unknown[]) =>
+  h(
+    'div',
+    {
+      position: 'relative',
+      width: OG_WIDTH - PAD_X * 2,
+      height: OG_HEIGHT - PAD_Y * 2,
+      display: 'flex',
+      flexDirection: 'column',
+      justifyContent: 'space-between',
+      padding: `${PAD_Y}px ${PAD_X}px`,
+      fontFamily: 'Inter',
+      color: '#ffffff',
+      overflow: 'hidden',
+      ...style,
+    },
+    ...children
+  );
+
+/** Shrink long artist names so they fit in about three lines. */
 function artistSize(name: string): number {
   const n = name.length;
-  if (n <= 14) return 104;
-  if (n <= 24) return 88;
-  if (n <= 40) return 72;
-  if (n <= 60) return 60;
-  return 50;
+  if (n <= 16) return 104;
+  if (n <= 26) return 92;
+  if (n <= 40) return 76;
+  if (n <= 60) return 62;
+  return 52;
 }
 
 /** Cut at a word boundary with an ellipsis. */
@@ -84,6 +113,13 @@ const clamp = (s: string, max: number) => {
   const cut = s.slice(0, max);
   return `${cut.slice(0, cut.lastIndexOf(' ')).replace(/[\s,&–-]+$/, '')}…`;
 };
+
+const pin = (color: string) =>
+  svgImg(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Zm0-9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5Z" fill="${color}"/></svg>`,
+    34,
+    34
+  );
 
 export interface ConcertOg {
   artist: string;
@@ -101,84 +137,52 @@ export function concertOgImage(c: ConcertOg): Promise<Buffer> {
   const date = c.date.charAt(0).toUpperCase() + c.date.slice(1);
   const when = [date, c.time].filter(Boolean).join(' · ');
   const where = [c.venue, c.city].filter(Boolean).join(', ');
-  const muted = c.textColor === '#ffffff' ? 'rgba(255,255,255,0.78)' : 'rgba(31,26,46,0.72)';
+  const deep = mix(c.color, '#0b0910', 0.62);
+  const glow = mix(c.color, '#ffffff', 0.28);
+  const textW = OG_WIDTH - PAD_X * 2;
 
   return render(
-    h(
-      'div',
+    frame(
       {
-        width: OG_WIDTH - 144, // satori is content-box: subtract the padding
-        height: OG_HEIGHT - 128,
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'space-between',
-        padding: '64px 72px',
-        background: c.color,
-        backgroundImage: `radial-gradient(circle at 100% 0%, rgba(255,255,255,0.16), transparent 55%)`,
-        color: c.textColor,
-        fontFamily: 'Inter',
+        background: deep,
+        backgroundImage: [
+          `radial-gradient(circle at 12% 110%, ${rgba(glow, 0.55)} 0%, transparent 55%)`,
+          `radial-gradient(circle at 85% 20%, ${rgba(c.color, 0.9)} 0%, transparent 60%)`,
+          `linear-gradient(135deg, ${mix(c.color, '#0b0910', 0.25)} 0%, ${deep} 70%)`,
+        ].join(', '),
       },
+      brand('#ffffff'),
       h(
         'div',
-        { display: 'flex', justifyContent: 'space-between', alignItems: 'center' },
-        brand(c.textColor),
+        { display: 'flex', flexDirection: 'column', gap: 16, width: textW },
         h(
           'div',
           {
             display: 'flex',
-            fontSize: 24,
+            alignSelf: 'flex-start',
+            fontSize: 26,
             fontWeight: 700,
-            textTransform: 'uppercase',
-            letterSpacing: 2,
-            padding: '10px 22px',
+            color: '#ffffff',
+            background: 'rgba(255,255,255,0.14)',
+            border: '1px solid rgba(255,255,255,0.28)',
             borderRadius: 999,
-            border: `2px solid ${muted}`,
-            color: c.textColor,
+            padding: '8px 20px',
           },
-          'Konsert'
-        )
-      ),
-      h(
-        'div',
-        { display: 'flex', flexDirection: 'column', gap: 18 },
-        h(
-          'div',
-          { display: 'flex', fontSize: 34, fontWeight: 700, color: muted },
           when
         ),
         h(
           'div',
-          {
-            display: 'flex',
-            fontSize: artistSize(artist),
-            fontWeight: 800,
-            lineHeight: 1.04,
-            letterSpacing: -2,
-          },
+          { display: 'flex', fontSize: artistSize(artist), fontWeight: 800, lineHeight: 1.04, letterSpacing: -2 },
           artist
         ),
         ...(c.title && c.title !== c.artist
-          ? [h('div', { display: 'flex', fontSize: 32, color: muted }, clamp(c.title, 70))]
+          ? [h('div', { display: 'flex', fontSize: 30, color: 'rgba(255,255,255,0.75)' }, clamp(c.title, 80))]
           : [])
       ),
       h(
         'div',
-        { display: 'flex', alignItems: 'center', gap: 14, fontSize: 36, fontWeight: 700 },
-        {
-          type: 'svg',
-          props: {
-            width: 36,
-            height: 36,
-            viewBox: '0 0 24 24',
-            children: {
-              type: 'path',
-              props: {
-                d: 'M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Zm0-9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5Z',
-                fill: c.textColor,
-              },
-            },
-          },
-        },
+        { display: 'flex', alignItems: 'center', gap: 12, fontSize: 34, fontWeight: 700, width: textW },
+        pin(glow),
         clamp(where, 60)
       )
     )
@@ -187,30 +191,37 @@ export function concertOgImage(c: ConcertOg): Promise<Buffer> {
 
 /** Default image for the start page, Kontakt, 404 and anything without its own. */
 export function defaultOgImage(): Promise<Buffer> {
+  // The venue palette, blended into a dusky jazz-club gradient.
   return render(
-    h(
-      'div',
+    frame(
       {
-        width: OG_WIDTH - 144, // satori is content-box: subtract the padding
-        height: OG_HEIGHT - 128,
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'space-between',
-        padding: '64px 72px',
-        background: '#ffffff',
-        color: '#1f1a2e',
-        fontFamily: 'Inter',
+        background: '#14101c',
+        backgroundImage: [
+          'radial-gradient(circle at 0% 100%, rgba(158,79,55,0.85) 0%, transparent 50%)',
+          'radial-gradient(circle at 45% 120%, rgba(147,74,99,0.7) 0%, transparent 45%)',
+          'radial-gradient(circle at 100% 0%, rgba(31,107,99,0.9) 0%, transparent 55%)',
+          'radial-gradient(circle at 60% 10%, rgba(110,74,107,0.75) 0%, transparent 50%)',
+          'linear-gradient(160deg, #1d1828 0%, #14101c 100%)',
+        ].join(', '),
       },
-      brand('#1f1a2e'),
+      brand('#ffffff'),
       h(
         'div',
-        { display: 'flex', flexDirection: 'column', gap: 22, marginBottom: 40 },
+        { display: 'flex', flexDirection: 'column', gap: 20 },
         h(
           'div',
-          { display: 'flex', fontSize: 92, fontWeight: 800, lineHeight: 1.02, letterSpacing: -3, whiteSpace: 'nowrap' },
-          'Jazzkonserter i Sverige'
+          { display: 'flex', flexDirection: 'column', fontSize: 100, fontWeight: 800, lineHeight: 1.0, letterSpacing: -3 },
+          h('div', { display: 'flex' }, 'Jazzkonserter'),
+          h('div', { display: 'flex' }, 'i Sverige')
+        ),
+        h(
+          'div',
+          { display: 'flex', fontSize: 38, fontWeight: 400, color: 'rgba(255,255,255,0.82)' },
+          'Sveriges bästa konsertsajt för jazz'
         )
-      )
+      ),
+      // Spacer the height of the brand row, so the headline sits centred.
+      h('div', { display: 'flex', height: 44 })
     )
   );
 }
