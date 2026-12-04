@@ -160,7 +160,17 @@ const groupsWithStart = groups.map((group) => {
   </aside>
 
   {detail ? (
-    <slot name="main" />
+    <>
+      <slot name="main" />
+      {/* Detail pages have no rows, so the favourites count gets the upcoming
+          ids and start times from this instead. */}
+      <script
+        is:inline
+        type="application/json"
+        data-upcoming
+        set:html={JSON.stringify(Object.fromEntries(concerts.map((c) => [c.id, startKey(c)])))}
+      />
+    </>
   ) : (
   <div class={styles.main}>
     {total === 0 ? (
@@ -278,6 +288,20 @@ const groupsWithStart = groups.map((group) => {
     let favOnly = params.get('fav') === '1';
     let favs = getFavorites();
 
+    // Upcoming concert id → start ("YYYY-MM-DDTHH:MM"), from the rows on the
+    // listing or the embedded JSON on detail pages. Favourites for concerts that
+    // have passed or been removed don't count.
+    let upcomingStart: Record<string, string> = {};
+    if (detail) {
+      try {
+        upcomingStart = JSON.parse(root.querySelector('[data-upcoming]')?.textContent || '{}');
+      } catch (e) {}
+    } else {
+      for (const row of rows) {
+        if (row.dataset.id) upcomingStart[row.dataset.id] = row.dataset.start ?? `${row.dataset.date}T23:59`;
+      }
+    }
+
     // "Now" by the viewer's clock — the build-time upcoming filter freezes on
     // a static site, so we re-floor here so past concerts never show. We floor
     // to the current minute (not midnight) so a concert earlier today drops off
@@ -315,6 +339,12 @@ const groupsWithStart = groups.map((group) => {
         (!from || date >= from) &&
         (!to || date <= to)
       );
+    }
+
+    function liveFavCount() {
+      let n = 0;
+      for (const id of favs) if ((upcomingStart[id] ?? '') >= nowLocal) n++;
+      return n;
     }
 
     function activeFilters() {
@@ -381,7 +411,7 @@ const groupsWithStart = groups.map((group) => {
       for (const nav of paginations) nav.hidden = pageCount <= 1;
       if (noResults) {
         noResults.style.display = total === 0 ? 'block' : 'none';
-        noResults.textContent = favOnly && favs.size === 0
+        noResults.textContent = favOnly && liveFavCount() === 0
           ? 'Inga favoriter än – tryck på hjärtat vid en konsert för att spara den.'
           : 'Inga konserter matchar din filtrering.';
       }
@@ -397,8 +427,9 @@ const groupsWithStart = groups.map((group) => {
       }
       favToggle?.setAttribute('aria-pressed', String(favOnly));
       if (favCount) {
-        favCount.textContent = String(favs.size);
-        favCount.hidden = favs.size === 0;
+        const n = liveFavCount();
+        favCount.textContent = String(n);
+        favCount.hidden = n === 0;
       }
     }
 
