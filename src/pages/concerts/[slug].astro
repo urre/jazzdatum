@@ -41,7 +41,8 @@ const metaDescription =
 <Layout
   title={`${data.artist} – ${data.venue}`}
   description={metaDescription}
-  image={data.image}
+  image={`/og/${concert.id}.png`}
+  imageAlt={`${data.artist} – ${data.venue}${city ? `, ${city}` : ''}, ${formatDate(data.date)}`}
   ogType="article"
   jsonLd={eventSchema}
   fullWidth
