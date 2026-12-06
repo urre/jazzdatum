@@ -189,6 +189,60 @@ export function concertOgImage(c: ConcertOg): Promise<Buffer> {
   );
 }
 
+export interface VenueOg {
+  venue: string;
+  city: string;
+  color: string;
+}
+
+/**
+ * Venue pages: name and city only. Nothing time-bound (dates, counts) —
+ * shared images get cached by social sites and would quickly go stale.
+ */
+export function venueOgImage(v: VenueOg): Promise<Buffer> {
+  const name = clamp(v.venue, 60);
+  const deep = mix(v.color, '#0b0910', 0.62);
+  const glow = mix(v.color, '#ffffff', 0.28);
+  const textW = OG_WIDTH - PAD_X * 2;
+
+  return render(
+    frame(
+      {
+        background: deep,
+        backgroundImage: [
+          `radial-gradient(circle at 12% 110%, ${rgba(glow, 0.55)} 0%, transparent 55%)`,
+          `radial-gradient(circle at 85% 20%, ${rgba(v.color, 0.9)} 0%, transparent 60%)`,
+          `linear-gradient(135deg, ${mix(v.color, '#0b0910', 0.25)} 0%, ${deep} 70%)`,
+        ].join(', '),
+      },
+      brand('#ffffff'),
+      h(
+        'div',
+        { display: 'flex', flexDirection: 'column', gap: 18, width: textW },
+        h(
+          'div',
+          {
+            display: 'flex',
+            alignSelf: 'flex-start',
+            fontSize: 26,
+            fontWeight: 700,
+            background: 'rgba(255,255,255,0.14)',
+            border: '1px solid rgba(255,255,255,0.28)',
+            borderRadius: 999,
+            padding: '8px 20px',
+          },
+          'Spelställe'
+        ),
+        h('div', { display: 'flex', fontSize: artistSize(name), fontWeight: 800, lineHeight: 1.04, letterSpacing: -2 }, name),
+        h('div', { display: 'flex', fontSize: 34, color: 'rgba(255,255,255,0.78)' }, 'Alla kommande jazzkonserter')
+      ),
+      v.city
+        ? h('div', { display: 'flex', alignItems: 'center', gap: 12, fontSize: 34, fontWeight: 700, width: textW }, pin(glow), v.city)
+        : h('div', { display: 'flex', height: 40 })
+    )
+  );
+}
+
 /** Default image for the start page, Kontakt, 404 and anything without its own. */
 export function defaultOgImage(): Promise<Buffer> {
   // The venue palette, blended into a dusky jazz-club gradient.

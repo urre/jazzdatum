@@ -1,18 +1,23 @@
 ---
 import type { Concert } from '../lib/concerts';
+import MultiSelect from './MultiSelect.astro';
 import { groupByDate, uniqueVenues, uniqueFestivals, uniqueCities, cityForVenue } from '../lib/concerts';
 import ConcertRow from './ConcertRow.astro';
 import styles from './ConcertBrowser.module.css';
+import calStyles from './AddToCalendar.module.css';
 
 interface Props {
   concerts: Concert[];
+  /** /favoriter: the "Favoriter" heading is the page's h1. */
+  favoritesPage?: boolean;
 }
 
-const { concerts } = Astro.props;
+const { concerts, favoritesPage = false } = Astro.props;
 // Concert pages pass their own content in the "main" slot and reuse only the
 // sidebar; filter changes there navigate back to the listing.
 const detail = Astro.slots.has('main');
-const Title = detail ? 'p' : 'h1';
+// Shown while the favourites filter is on; the h1 only on /favoriter.
+const FavHeading = favoritesPage ? 'h1' : 'h2';
 const cities = uniqueCities(concerts);
 const venues = uniqueVenues(concerts);
 const festivals = uniqueFestivals(concerts);
@@ -52,24 +57,14 @@ const groupsWithStart = groups.map((group) => {
 ---
 
 <div data-browser data-mode={detail ? 'detail' : 'list'} class={styles.browser}>
-  <aside class={styles.sidebar}>
+  <aside class={styles.sidebar} transition:name="sidebar" transition:animate="none">
     <div class={styles.sidebarInner}>
-    <div class={styles.titleRow}>
-      <Title class={styles.pageTitle}><a href="/">Jazzkonserter</a></Title>
-      <button type="button" class={styles.favToggle} data-fav-toggle aria-pressed="false" title="Visa favoriter">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.6 1-1.1a5.5 5.5 0 0 0 0-7.7z" />
-        </svg>
-        <span>Favoriter</span>
-        <span class={styles.favCount} data-fav-count hidden></span>
-      </button>
-    </div>
-
     <button type="button" class={styles.filterToggle} data-sidebar-toggle aria-expanded="false" aria-controls="cb-filters">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M22 3H2l8 9.5V19l4 2v-8.5L22 3z" />
       </svg>
       <span>Filter</span>
+      <span class={styles.toggleCount} data-toggle-count hidden></span>
       <svg class={styles.toggleChevron} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M6 9l6 6 6-6" />
       </svg>
@@ -77,15 +72,14 @@ const groupsWithStart = groups.map((group) => {
 
     <div class={styles.sidebarBody} id="cb-filters" data-sidebar-body>
       <div class={styles.sidebarHead}>
-      <div>
-        <p class={styles.sidebarTitle}>Filter</p>
-        <p class={styles.activeCount} data-active-count aria-live="polite">Inga aktiva</p>
-      </div>
-      <button type="button" class={styles.reset} data-reset>
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" />
-        </svg>
+      <p class={styles.sidebarTitle}>Filter</p>
+      {/* Shown only while filters are on; the badge says how many. */}
+      <button type="button" class={styles.reset} data-reset hidden aria-label="Rensa filter">
+        <span class={styles.resetCount} data-active-count aria-hidden="true">0</span>
         Rensa
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
       </button>
     </div>
 
@@ -108,21 +102,13 @@ const groupsWithStart = groups.map((group) => {
 
     {cities.length > 1 && (
       <div class={styles.field}>
-        <label class={styles.fieldLabel} for="cb-city">Stad</label>
-        <select id="cb-city" class={styles.select} data-city-filter>
-          <option value="">Alla städer</option>
-          {cities.map((c) => <option value={c}>{c}</option>)}
-        </select>
+        <MultiSelect name="city" label="Stad" allLabel="Alla städer" options={cities} />
       </div>
     )}
 
     {venues.length > 1 && (
       <div class={styles.field}>
-        <label class={styles.fieldLabel} for="cb-venue">Spelställe</label>
-        <select id="cb-venue" class={styles.select} data-venue-filter>
-          <option value="">Alla spelställen</option>
-          {venues.map((v) => <option value={v}>{v}</option>)}
-        </select>
+        <MultiSelect name="venue" label="Spelställe" allLabel="Alla spelställen" options={venues} searchable searchPlaceholder="Sök spelställe…" />
       </div>
     )}
 
@@ -154,13 +140,28 @@ const groupsWithStart = groups.map((group) => {
       </select>
     </div>
 
+    {!detail && (
+      <button type="button" class={styles.apply} data-apply>Visa ({total})</button>
+    )}
+
       <slot name="footer" />
     </div>
     </div>
   </aside>
 
   {detail ? (
-    <>
+    <div class={styles.main}>
+      {/* Same top bar as the listing, so moving between them doesn't shift. */}
+      <div class={styles.toolbar} transition:name="topbar" transition:animate="none">
+        <slot name="toolbar" />
+        <button type="button" class={styles.favToggle} data-fav-toggle aria-pressed="false" title="Visa favoriter" aria-label="Favoriter">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.6 1-1.1a5.5 5.5 0 0 0 0-7.7z" />
+          </svg>
+          <span class={styles.favLabel}>Favoriter</span>
+          <span class={styles.favCount} data-fav-count hidden></span>
+        </button>
+      </div>
       <slot name="main" />
       {/* Detail pages have no rows, so the favourites count gets the upcoming
           ids and start times from this instead. */}
@@ -170,21 +171,50 @@ const groupsWithStart = groups.map((group) => {
         data-upcoming
         set:html={JSON.stringify(Object.fromEntries(concerts.map((c) => [c.id, startKey(c)])))}
       />
-    </>
+    </div>
   ) : (
   <div class={styles.main}>
     {total === 0 ? (
-      <p class={styles.empty}>Inga kommande konserter just nu. Kolla tillbaka snart!</p>
+      <div class={styles.empty}>
+        <span class={styles.emptyIcon}><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="18" cy="16" r="3" /></svg></span>
+        <h2 class={styles.emptyTitle}>Inga kommande konserter just nu</h2>
+        <p class={styles.emptyText}>Nya konserter läggs till hela tiden – kolla tillbaka snart!</p>
+      </div>
     ) : (
       <>
-        <div class={styles.toolbar}>
+        <div class={styles.toolbar} transition:name="topbar" transition:animate="none">
+          <FavHeading class={styles.favHeading} data-fav-heading hidden={!favoritesPage}>Favoriter</FavHeading>
           <p class={styles.count} data-count aria-live="polite">{initialCount}</p>
+
+          {/* Favourites view: put every upcoming favourite in your calendar. */}
+          <span class={styles.favCal} data-fav-cal hidden>
+            <details class={calStyles.cal} data-fav-cal-menu>
+              <summary class={calStyles.trigger} title="Lägg alla favoriter i kalendern">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="18" rx="2" /><path d="M8 2v4M16 2v4M3 10h18" />
+                </svg>
+                <span class={styles.favCalLabel}>Lägg alla i kalender</span>
+              </summary>
+              <div class={calStyles.menu}>
+                <button type="button" class={calStyles.item} data-fav-ics="apple">Apple, Outlook m.fl. (.ics)</button>
+                <button type="button" class={calStyles.item} data-fav-ics="google">Google Kalender (importera)</button>
+              </div>
+            </details>
+          </span>
 
           <nav class:list={[styles.pagination, styles.paginationTop]} data-pagination aria-label="Sidnavigering (topp)" hidden={!multiPage}>
             <button type="button" class={styles.pageBtn} data-prev disabled>← <span class={styles.pageBtnLabel}>Föregående</span></button>
             <span class={styles.pageInfo} data-page-info>{pageInfoText}</span>
             <button type="button" class={styles.pageBtn} data-next disabled={!multiPage}><span class={styles.pageBtnLabel}>Nästa</span> →</button>
           </nav>
+
+          <button type="button" class={styles.favToggle} data-fav-toggle aria-pressed="false" title="Visa favoriter" aria-label="Favoriter">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.6 1-1.1a5.5 5.5 0 0 0 0-7.7z" />
+            </svg>
+            <span class={styles.favLabel}>Favoriter</span>
+            <span class={styles.favCount} data-fav-count hidden></span>
+          </button>
         </div>
 
         <div class={styles.results} data-results>
@@ -215,7 +245,15 @@ const groupsWithStart = groups.map((group) => {
           ))}
         </div>
 
-        <p class={styles.noResults} data-no-results>Inga konserter matchar din filtrering.</p>
+        <div class={styles.noResults} data-no-results data-kind="filter" role="status">
+          <span class={styles.emptyIcon}>
+            <svg data-icon="search" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /><path d="M8.5 11h5" /></svg>
+            <svg data-icon="heart" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.6 1-1.1a5.5 5.5 0 0 0 0-7.7z" /></svg>
+          </span>
+          <h2 class={styles.emptyTitle} data-empty-title>Inga konserter hittades</h2>
+          <p class={styles.emptyText} data-empty-text>Prova att ta bort ett filter eller söka på något annat.</p>
+          <button type="button" class={styles.emptyAction} data-empty-action>Rensa filter</button>
+        </div>
 
         <nav class={styles.pagination} data-pagination aria-label="Sidnavigering" hidden={!multiPage}>
           <button type="button" class={styles.pageBtn} data-prev disabled>← <span class={styles.pageBtnLabel}>Föregående</span></button>
@@ -231,10 +269,142 @@ const groupsWithStart = groups.map((group) => {
 <script>
   import { navigate } from 'astro:transitions/client';
   import { getFavorites, FAVORITES_EVENT } from '../lib/favorites';
+  import { trackPages } from '../lib/backLink';
+  import { buildIcs, downloadIcs, type IcsEvent } from '../lib/ics';
+
+  // Lets "Alla konserter" know whether the previous page was the listing.
+  trackPages();
 
   // The favorites listener lives on document, which outlives page swaps —
   // keep a handle so each init replaces the previous page's listener.
   let onFavoritesChange: (() => void) | null = null;
+
+  type Multi = ReturnType<typeof createMulti>;
+
+  /**
+   * Checkbox dropdown (MultiSelect.astro). `onChange` runs on every tick, or —
+   * with `applyOnClose` (concert pages, where a change opens the listing) —
+   * once when the panel closes.
+   */
+  function createMulti(el: HTMLElement, { onChange, applyOnClose }: { onChange: () => void; applyOnClose: boolean }) {
+    const btn = el.querySelector<HTMLButtonElement>('[data-multi-btn]')!;
+    const panel = el.querySelector<HTMLElement>('[data-multi-panel]')!;
+    const summary = el.querySelector<HTMLElement>('[data-multi-summary]');
+    const search = el.querySelector<HTMLInputElement>('[data-multi-search]');
+    const none = el.querySelector<HTMLElement>('[data-multi-none]');
+    const opts = Array.from(el.querySelectorAll<HTMLInputElement>('[data-multi-opt]'));
+    const allLabel = el.dataset.allLabel ?? '';
+    let dirty = false;
+
+    const selected = () => new Set(opts.filter((o) => o.checked).map((o) => o.value));
+
+    function updateSummary() {
+      const sel = opts.filter((o) => o.checked).map((o) => o.value);
+      if (summary) {
+        summary.textContent = sel.length === 0 ? allLabel : sel.length <= 2 ? sel.join(', ') : `${sel[0]} +${sel.length - 1}`;
+      }
+      btn.toggleAttribute('data-active', sel.length > 0);
+    }
+
+    function changed() {
+      updateSummary();
+      if (applyOnClose) dirty = true;
+      else onChange();
+    }
+
+    function filterList() {
+      const q = (search?.value ?? '').trim().toLowerCase();
+      let shown = 0;
+      for (const o of opts) {
+        const label = o.closest<HTMLElement>('[data-multi-label]')!;
+        label.hidden = !!q && !(label.dataset.multiLabel ?? '').includes(q);
+        if (!label.hidden) shown++;
+      }
+      if (none) none.hidden = shown > 0;
+    }
+
+    function open(state: boolean) {
+      if (state === !panel.hidden) return;
+      panel.hidden = !state;
+      btn.setAttribute('aria-expanded', String(state));
+      if (state) {
+        const target = search ?? opts.find((o) => o.checked) ?? opts[0];
+        target?.focus({ preventScroll: true });
+      } else {
+        if (search && search.value) {
+          search.value = '';
+          filterList();
+        }
+        if (dirty) {
+          dirty = false;
+          onChange();
+        }
+      }
+    }
+
+    btn.addEventListener('click', () => open(btn.getAttribute('aria-expanded') !== 'true'));
+    for (const o of opts) o.addEventListener('change', changed);
+    search?.addEventListener('input', filterList);
+    // Enter in the search box ticks the only remaining match.
+    search?.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      const visible = opts.filter((o) => !o.closest<HTMLElement>('[data-multi-label]')!.hidden);
+      if (visible.length === 1) {
+        visible[0].checked = !visible[0].checked;
+        changed();
+      }
+    });
+    el.querySelector('[data-multi-clear]')?.addEventListener('click', () => {
+      for (const o of opts) o.checked = false;
+      changed();
+    });
+    el.querySelector('[data-multi-done]')?.addEventListener('click', () => {
+      open(false);
+      btn.focus();
+    });
+    el.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !panel.hidden) {
+        e.stopPropagation();
+        open(false);
+        btn.focus();
+      }
+    });
+    // Click or focus anywhere else closes it; listeners go with the page.
+    const outside = (e: Event) => {
+      if (!el.contains(e.target as Node)) open(false);
+    };
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('focusin', outside);
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        document.removeEventListener('pointerdown', outside);
+        document.removeEventListener('focusin', outside);
+      },
+      { once: true },
+    );
+
+    return {
+      key: el.dataset.multi ?? '',
+      selected,
+      set(values: Iterable<string>) {
+        const v = new Set(values);
+        for (const o of opts) o.checked = v.has(o.value);
+        updateSummary();
+      },
+      /** Show how many concerts each option would give; dim the empty ones. */
+      setCounts(counts: Map<string, number>) {
+        for (const o of opts) {
+          const k = counts.get(o.value) ?? 0;
+          const label = o.closest<HTMLElement>('[data-multi-label]')!;
+          const c = label.querySelector<HTMLElement>('[data-multi-count]');
+          if (c) c.textContent = String(k);
+          label.toggleAttribute('data-empty', k === 0 && !o.checked);
+        }
+      },
+    };
+  }
 
   // Re-run on every Astro view-transition navigation, not just first load —
   // bundled scripts execute once, but astro:page-load fires on each swap.
@@ -242,8 +412,9 @@ const groupsWithStart = groups.map((group) => {
     const root = document.querySelector<HTMLElement>('[data-browser]');
     if (!root) return;
     const input = root.querySelector<HTMLInputElement>('[data-search-input]');
-    const cityFilter = root.querySelector<HTMLSelectElement>('[data-city-filter]');
-    const venueFilter = root.querySelector<HTMLSelectElement>('[data-venue-filter]');
+    // Multi-select filters (city, venue): one data-* attribute per row, one
+    // repeated URL param each (?city=Stockholm&city=Göteborg).
+    const multis: Multi[] = [];
     const festivalFilter = root.querySelector<HTMLSelectElement>('[data-festival-filter]');
     const dateFrom = root.querySelector<HTMLInputElement>('[data-date-from]');
     const dateTo = root.querySelector<HTMLInputElement>('[data-date-to]');
@@ -252,8 +423,12 @@ const groupsWithStart = groups.map((group) => {
     const activeCountEl = root.querySelector<HTMLElement>('[data-active-count]');
     const sidebarToggle = root.querySelector<HTMLButtonElement>('[data-sidebar-toggle]');
     const sidebarBody = root.querySelector<HTMLElement>('[data-sidebar-body]');
-    const favToggle = root.querySelector<HTMLButtonElement>('[data-fav-toggle]');
-    const favCount = root.querySelector<HTMLElement>('[data-fav-count]');
+    const favToggles = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-fav-toggle]'));
+    const favCounts = Array.from(root.querySelectorAll<HTMLElement>('[data-fav-count]'));
+    const favCal = root.querySelector<HTMLElement>('[data-fav-cal]');
+    const favHeading = root.querySelector<HTMLElement>('[data-fav-heading]');
+    const toggleCount = root.querySelector<HTMLElement>('[data-toggle-count]');
+    const applyBtn = root.querySelector<HTMLButtonElement>('[data-apply]');
     const rows = Array.from(root.querySelectorAll<HTMLElement>('[data-results] [data-row]'));
     const groups = Array.from(root.querySelectorAll<HTMLElement>('[data-results] [data-group]'));
     const count = root.querySelector<HTMLElement>('[data-count]');
@@ -274,18 +449,22 @@ const groupsWithStart = groups.map((group) => {
     try {
       lastListing = sessionStorage.getItem('jk:lastListing');
     } catch (e) {}
-    const params = new URLSearchParams(
-      detail ? (lastListing ? new URL(lastListing, location.origin).search : '') : location.search,
-    );
+    const listingUrl = detail ? (lastListing ? new URL(lastListing, location.origin) : null) : new URL(location.href);
+    const params = new URLSearchParams(listingUrl?.search ?? '');
+    for (const el of root.querySelectorAll<HTMLElement>('[data-multi]')) {
+      const m = createMulti(el, { onChange: () => reset(), applyOnClose: detail });
+      m.set(params.getAll(m.key));
+      multis.push(m);
+    }
     if (input && params.has('q')) input.value = params.get('q')!;
-    if (cityFilter && params.has('city')) cityFilter.value = params.get('city')!;
-    if (venueFilter && params.has('venue')) venueFilter.value = params.get('venue')!;
     if (festivalFilter && params.has('festival')) festivalFilter.value = params.get('festival')!;
     if (dateFrom && params.has('from')) dateFrom.value = params.get('from')!;
     if (dateTo && params.has('to')) dateTo.value = params.get('to')!;
     if (pageSizeSel && params.has('size')) pageSizeSel.value = params.get('size')!;
     if (params.has('page')) page = Math.max(1, parseInt(params.get('page')!, 10) || 1);
-    let favOnly = params.get('fav') === '1';
+    // Favourites have their own address, /favoriter (old ?fav=1 links still work).
+    let favOnly = params.get('fav') === '1' || listingUrl?.pathname.replace(/\/$/, '') === '/favoriter';
+    const listingPath = () => (favOnly ? '/favoriter' : '/');
     let favs = getFavorites();
 
     // Upcoming concert id → start ("YYYY-MM-DDTHH:MM"), from the rows on the
@@ -318,10 +497,15 @@ const groupsWithStart = groups.map((group) => {
       if (pill) pill.hidden = heading.dataset.key !== todayKey;
     }
 
-    function matches(row: HTMLElement) {
+    // `ignore` skips one multi-select, so its list can count what each of
+    // its options would show given the other filters.
+    function matches(row: HTMLElement, ignore = '') {
       const q = (input?.value ?? '').trim().toLowerCase();
-      const city = cityFilter?.value ?? '';
-      const venue = venueFilter?.value ?? '';
+      for (const m of multis) {
+        if (m.key === ignore) continue;
+        const sel = m.selected();
+        if (sel.size && !sel.has(row.dataset[m.key] ?? '')) return false;
+      }
       const festival = festivalFilter?.value ?? '';
       const from = dateFrom?.value ?? '';
       const to = dateTo?.value ?? '';
@@ -333,8 +517,6 @@ const groupsWithStart = groups.map((group) => {
         start >= nowLocal &&
         (!favOnly || favs.has(row.dataset.id ?? '')) &&
         (!q || (row.dataset.search ?? '').includes(q)) &&
-        (!city || row.dataset.city === city) &&
-        (!venue || row.dataset.venue === venue) &&
         (!festival || row.dataset.festival === festival) &&
         (!from || date >= from) &&
         (!to || date <= to)
@@ -350,8 +532,7 @@ const groupsWithStart = groups.map((group) => {
     function activeFilters() {
       let n = 0;
       if ((input?.value ?? '').trim()) n++;
-      if (cityFilter?.value) n++;
-      if (venueFilter?.value) n++;
+      for (const m of multis) if (m.selected().size) n++;
       if (festivalFilter?.value) n++;
       if (dateFrom?.value) n++;
       if (dateTo?.value) n++;
@@ -363,12 +544,10 @@ const groupsWithStart = groups.map((group) => {
       const p = new URLSearchParams();
       const q = (input?.value ?? '').trim();
       if (q) p.set('q', q);
-      if (cityFilter?.value) p.set('city', cityFilter.value);
-      if (venueFilter?.value) p.set('venue', venueFilter.value);
+      for (const m of multis) for (const v of m.selected()) p.append(m.key, v);
       if (festivalFilter?.value) p.set('festival', festivalFilter.value);
       if (dateFrom?.value) p.set('from', dateFrom.value);
       if (dateTo?.value) p.set('to', dateTo.value);
-      if (favOnly) p.set('fav', '1');
       if (pageSizeSel && pageSizeSel.value !== '25') p.set('size', pageSizeSel.value);
       if (page > 1) p.set('page', String(page));
       return p.toString();
@@ -378,7 +557,8 @@ const groupsWithStart = groups.map((group) => {
     // remember it for the detail page's back link.
     function syncUrl() {
       const qs = stateQuery();
-      const url = location.pathname + (qs ? `?${qs}` : '');
+      const url = listingPath() + (qs ? `?${qs}` : '');
+      document.title = favOnly ? 'Favoriter – Jazzkonserter.se' : 'Jazzkonserter.se';
       history.replaceState(history.state, '', url);
       try {
         sessionStorage.setItem('jk:lastListing', url);
@@ -386,7 +566,7 @@ const groupsWithStart = groups.map((group) => {
     }
 
     function render() {
-      const matched = rows.filter(matches);
+      const matched = rows.filter((row) => matches(row));
       const total = matched.length;
       const raw = pageSizeSel?.value ?? '25';
       const size = raw === 'all' ? Math.max(total, 1) : parseInt(raw, 10);
@@ -409,28 +589,89 @@ const groupsWithStart = groups.map((group) => {
       for (const b of prevBtns) b.disabled = page <= 1;
       for (const b of nextBtns) b.disabled = page >= pageCount;
       for (const nav of paginations) nav.hidden = pageCount <= 1;
+      if (applyBtn) applyBtn.textContent = `Visa (${total})`;
       if (noResults) {
-        noResults.style.display = total === 0 ? 'block' : 'none';
-        noResults.textContent = favOnly && liveFavCount() === 0
-          ? 'Inga favoriter än – tryck på hjärtat vid en konsert för att spara den.'
-          : 'Inga konserter matchar din filtrering.';
+        noResults.style.display = total === 0 ? 'flex' : 'none';
+        const results = noResults.parentElement?.querySelector<HTMLElement>('[data-results]');
+        if (results) results.hidden = total === 0;
+        const noFavs = favOnly && liveFavCount() === 0;
+        noResults.dataset.kind = noFavs ? 'favorites' : 'filter';
+        const set = (sel: string, text: string) => {
+          const el = noResults.querySelector<HTMLElement>(sel);
+          if (el) el.textContent = text;
+        };
+        set('[data-empty-title]', noFavs ? 'Inga favoriter än' : 'Inga konserter hittades');
+        set('[data-empty-text]', noFavs
+          ? 'Tryck på hjärtat vid en konsert för att spara den här.'
+          : 'Prova att ta bort ett filter eller söka på något annat.');
+        set('[data-empty-action]', noFavs ? 'Visa alla konserter' : 'Rensa filter');
       }
 
+      updateFacetCounts();
       updateActiveCount();
       syncUrl();
+    }
+
+    // Per-option counts given the other filters, so picking a second city or
+    // venue shows what it adds.
+    function updateFacetCounts() {
+      for (const m of multis) {
+        const n = new Map<string, number>();
+        for (const row of rows) {
+          if (!matches(row, m.key)) continue;
+          const v = row.dataset[m.key] ?? '';
+          n.set(v, (n.get(v) ?? 0) + 1);
+        }
+        m.setCounts(n);
+      }
     }
 
     function updateActiveCount() {
       if (activeCountEl) {
         const a = activeFilters();
-        activeCountEl.textContent = a === 0 ? 'Inga aktiva' : `${a} aktiva`;
+        activeCountEl.textContent = String(a);
+        if (resetBtn) {
+          resetBtn.hidden = a === 0;
+          resetBtn.setAttribute('aria-label', `Rensa ${a} ${a === 1 ? 'aktivt filter' : 'aktiva filter'}`);
+        }
       }
-      favToggle?.setAttribute('aria-pressed', String(favOnly));
-      if (favCount) {
-        const n = liveFavCount();
-        favCount.textContent = String(n);
-        favCount.hidden = n === 0;
+      if (toggleCount) {
+        const a = activeFilters();
+        toggleCount.textContent = String(a);
+        toggleCount.hidden = a === 0;
       }
+      for (const t of favToggles) t.setAttribute('aria-pressed', String(favOnly));
+      const n = liveFavCount();
+      for (const c of favCounts) {
+        c.textContent = String(n);
+        c.hidden = n === 0;
+      }
+      if (favCal) favCal.hidden = !(favOnly && n > 0);
+      if (favHeading) favHeading.hidden = !favOnly;
+    }
+
+    // Every upcoming favourite as one .ics, read from the listing's rows.
+    function favoriteEvents(): IcsEvent[] {
+      const events: IcsEvent[] = [];
+      for (const row of rows) {
+        const id = row.dataset.id ?? '';
+        if (!favs.has(id) || (row.dataset.start ?? '') < nowLocal) continue;
+        const link = row.querySelector<HTMLAnchorElement>('a[href^="/concerts/"]');
+        const venue = row.dataset.venue ?? '';
+        const city = row.dataset.city ?? '';
+        const time = row.querySelector('[class*="_timeCol_"]')?.textContent?.trim() || undefined;
+        const url = link ? new URL(link.getAttribute('href')!, location.origin).href : undefined;
+        events.push({
+          uid: id,
+          title: link?.textContent?.trim() || id,
+          date: row.dataset.date ?? '',
+          time,
+          location: [venue, city].filter(Boolean).join(', '),
+          description: url ? `Mer info: ${url}` : undefined,
+          url,
+        });
+      }
+      return events;
     }
 
     function reset() {
@@ -442,13 +683,12 @@ const groupsWithStart = groups.map((group) => {
     // Detail page: a filter change opens the listing with that filter applied.
     function showListing() {
       const qs = stateQuery();
-      navigate('/' + (qs ? `?${qs}` : ''));
+      navigate(listingPath() + (qs ? `?${qs}` : ''));
     }
 
     function clearFilters() {
       if (input) input.value = '';
-      if (cityFilter) cityFilter.value = '';
-      if (venueFilter) venueFilter.value = '';
+      for (const m of multis) m.set([]);
       if (festivalFilter) festivalFilter.value = '';
       if (dateFrom) dateFrom.value = '';
       if (dateTo) dateTo.value = '';
@@ -466,17 +706,36 @@ const groupsWithStart = groups.map((group) => {
       }
       reset();
     });
-    cityFilter?.addEventListener('change', reset);
-    venueFilter?.addEventListener('change', reset);
     festivalFilter?.addEventListener('change', reset);
     dateFrom?.addEventListener('change', reset);
     dateTo?.addEventListener('change', reset);
     pageSizeSel?.addEventListener('change', reset);
     resetBtn?.addEventListener('click', clearFilters);
-    favToggle?.addEventListener('click', () => {
-      favOnly = !favOnly;
-      reset();
+    root.querySelector('[data-empty-action]')?.addEventListener('click', () => {
+      if (root.querySelector<HTMLElement>('[data-no-results]')?.dataset.kind === 'favorites') {
+        favOnly = false;
+        reset();
+      } else {
+        clearFilters();
+      }
     });
+    for (const b of root.querySelectorAll<HTMLButtonElement>('[data-fav-ics]')) {
+      b.addEventListener('click', () => {
+        const menu = b.closest('details');
+        if (menu) menu.open = false;
+        downloadIcs(buildIcs(favoriteEvents(), 'Mina jazzfavoriter'), 'jazzkonserter-favoriter.ics');
+        // Google can't take several events by link; open its import page.
+        if (b.dataset.favIcs === 'google') {
+          window.open('https://calendar.google.com/calendar/r/settings/export', '_blank', 'noopener');
+        }
+      });
+    }
+    for (const t of favToggles) {
+      t.addEventListener('click', () => {
+        favOnly = !favOnly;
+        reset();
+      });
+    }
     if (onFavoritesChange) document.removeEventListener(FAVORITES_EVENT, onFavoritesChange);
     onFavoritesChange = () => {
       favs = getFavorites();
@@ -484,6 +743,12 @@ const groupsWithStart = groups.map((group) => {
       else render();
     };
     document.addEventListener(FAVORITES_EVENT, onFavoritesChange);
+    // "Visa (N)": close the filters and jump to the results.
+    applyBtn?.addEventListener('click', () => {
+      sidebarBody?.removeAttribute('data-open');
+      sidebarToggle?.setAttribute('aria-expanded', 'false');
+      root.querySelector('[data-count]')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
     sidebarToggle?.addEventListener('click', () => {
       const open = sidebarBody?.hasAttribute('data-open') ?? false;
       sidebarBody?.toggleAttribute('data-open', !open);

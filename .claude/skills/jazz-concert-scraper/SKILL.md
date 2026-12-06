@@ -19,6 +19,28 @@ files into `jazzkonserter.se/src/content/concerts/`. A deterministic helper scri
 validation, and deduplication — your job is to **fetch and extract structured
 data**, then hand it to the script.
 
+## Start here: `npm run scrape` (no tokens)
+
+Most sources are scraped by plain Node scripts in `scripts/scrape/` — **run
+that first and never re-fetch those sources by hand.** It fetches Nortic (incl.
+Fasching), Svensk Jazz, Tickster, Nefertiti, Unity Jazz and Glenn Miller Café
+in ~10 s, drops everything already on the site (fuzzy, cross-source), opens
+detail pages only for new Tickster rows, and writes `scripts/scrape/out/`:
+
+| File | What to do |
+|---|---|
+| `new.json` | Clean, new concerts. Skim the titles; import with `npm run scrape -- --write` (or `add-concerts.mjs --file`). |
+| `review.json` | New rows that need judgement — each has a `review` reason: name a Glenn Miller act from its lineup, decide whether a Fasching night is jazz, split a venue-less Nortic tour (Gotlandsmusiken), confirm a possible duplicate. Fix the good ones up and import them with `add-concerts.mjs`; then run `npm run scrape:ignore` so the rejected rest never comes back. |
+| `report.json` | Per-source counts. A source marked `✖`/`⚠` (error, 0 rows, or a sharp drop) means its parser in `scripts/scrape/sources/` needs fixing — fix the parser rather than scraping that source by hand. Also lists venues missing from `VENUE_CITY` in `src/lib/concerts.ts` (with the source's city) — add them. |
+| `skipped.json` | Rows dropped as non-jazz / not a concert. Glance only if something seems missing. |
+
+Only the sources the report lists as **manual** (Utopia Jazz, Konserthuset,
+World of Volvo, GSO/Malmö Live/Vara/Playhouse, the seasonal festivals) still
+need the per-venue workflow below. When you script one of them, add a module
+under `scripts/scrape/sources/` (export `name`, `label`, `scrape({ today })`,
+optionally `enrich(row)`), register it in `scripts/scrape/index.mjs`, and
+remove it from `MANUAL_SOURCES` in `scripts/scrape/venues.mjs`.
+
 ## Target project
 
 ```
@@ -84,9 +106,9 @@ https://tvw5qfkstj.execute-api.eu-north-1.amazonaws.com/prod/search-event?search
 
 ## Workflow
 
-### 1. Fetch each venue
+### 1. Fetch each venue (manual sources only)
 
-Use **WebFetch** with a focused prompt, e.g.:
+For sources `npm run scrape` doesn't cover, use **WebFetch** with a focused prompt, e.g.:
 
 > "List every upcoming concert on this page. For each, give the artist/band
 > name, event title, date (with year), start time, ticket price, a short

@@ -1,5 +1,6 @@
 /* ---- Content column (the sidebar comes from ConcertBrowser) ---- */
 .main {
+  flex: 1;
   min-width: 0;
   padding: var(--space-8);
   background: var(--vc-tint);
@@ -25,7 +26,6 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-pill);
   padding: var(--space-2) var(--space-4) var(--space-2) var(--space-3);
-  margin-bottom: var(--space-6);
   transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
 }
 
@@ -49,7 +49,12 @@
 }
 
 .heroHead {
-  margin-bottom: var(--space-4);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  /* Breathing room between the venue badge and the title */
+  margin-bottom: var(--space-6);
 }
 
 .venue {
@@ -64,22 +69,55 @@
   border-radius: var(--radius-pill);
 }
 
+/* Linked badge → the venue's page */
+a.venue {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  text-decoration: none;
+  transition: filter 0.15s ease, box-shadow 0.15s ease;
+}
+
+a.venue svg {
+  transition: transform 0.15s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  a.venue:hover {
+    filter: brightness(1.12);
+    box-shadow: var(--shadow-sm);
+  }
+  a.venue:hover svg {
+    transform: translateX(2px);
+  }
+}
+
+a.venue:active {
+  transform: translateY(1px);
+}
+
 .artist {
+  /* Long names wrap into balanced lines instead of one wide run */
+  max-width: 22ch;
+  text-wrap: balance;
+  overflow-wrap: break-word;
   font-size: clamp(1.9rem, 5vw, 2.8rem);
   line-height: 1.1;
   margin-bottom: var(--space-2);
 }
 
 .title {
+  max-width: 50ch;
   font-size: 1.2rem;
   color: var(--color-ink-soft);
   margin-bottom: var(--space-6);
 }
 
 .facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-4) var(--space-8);
+  /* Even columns so labels and values line up row to row. */
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: var(--space-5) var(--space-6);
   margin: var(--space-6) 0;
   padding-top: var(--space-6);
 }
@@ -93,6 +131,7 @@
 }
 
 .fact dd {
+  overflow-wrap: anywhere;
   font-size: 1.1rem;
   font-weight: 600;
   color: var(--color-ink);
@@ -107,26 +146,7 @@
   margin-top: var(--space-2);
 }
 
-.cta {
-  display: inline-block;
-  background: var(--vc);
-  color: var(--vc-text);
-  font-weight: 700;
-  text-decoration: none;
-  padding: var(--space-3) var(--space-6);
-  border-radius: var(--radius-pill);
-  box-shadow: var(--shadow-sm);
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .cta:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow);
-  }
-}
-
-/* White secondary buttons — venue website + map */
+/* Action buttons — tickets, venue website, map */
 .secondary {
   display: inline-flex;
   align-items: center;
@@ -150,13 +170,15 @@
 }
 
 /* Pressed state — subtle push-down */
-.cta:active,
 .secondary:active,
 .back:active {
   transform: translateY(1px);
 }
 
 .content {
+  /* Keep lines to a comfortable reading length on wide screens */
+  max-width: 65ch;
+  text-wrap: pretty;
   line-height: 1.8;
   color: var(--color-ink-soft);
 }
@@ -182,4 +204,111 @@
     padding: var(--space-5);
     border-radius: var(--radius);
   }
+}
+
+@media (max-width: 600px) {
+  .facts {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* ---- "Mer jazz i <stad>" — nearby concerts in the same city ---- */
+.related {
+  margin-top: var(--space-8);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--color-border);
+}
+
+.relatedHeading {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--color-ink);
+  margin-bottom: var(--space-3);
+}
+
+.relatedList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  /* minmax(0, 1fr) lets long names ellipsize instead of widening the list */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+}
+
+.relatedItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  color: var(--color-ink);
+  text-decoration: none;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .relatedItem:hover {
+    background: var(--color-bg-grey);
+  }
+}
+
+.relatedItem:active {
+  transform: translateY(1px);
+}
+
+/* Calendar-style date chip in the venue's colour */
+.relatedDate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 3rem;
+  height: 3rem;
+  border-radius: var(--radius-sm);
+  background: var(--rc);
+  color: #fff;
+  line-height: 1;
+}
+
+.relatedDay {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.relatedMonth {
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-top: 2px;
+}
+
+.relatedText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.relatedArtist {
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.relatedMeta {
+  font-size: 0.85rem;
+  color: var(--color-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.relatedMeta::first-letter {
+  text-transform: uppercase;
 }

@@ -1,7 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
-import { cityForVenue, formatDate, getUpcomingConcerts } from '../../lib/concerts';
+import { cityForVenue, formatDate, getUpcomingConcerts, venuePath } from '../../lib/concerts';
 import { venueColor, venueTextColor, venueTint, venueTintDark } from '../../lib/venueColor';
 import { musicEventSchema } from '../../lib/eventSchema';
 import AddToCalendar from '../../components/AddToCalendar.astro';
@@ -31,6 +31,22 @@ const vcTintDark = venueTintDark(vc);
 const hasBody = (concert.body ?? '').trim().length > 0;
 const showTitle = data.title && data.title !== data.artist;
 const city = cityForVenue(data.venue);
+// Venue pages exist for venues with upcoming concerts.
+const hasVenuePage = upcoming.some((c) => c.data.venue === data.venue);
+
+// "Mer i <stad>": other upcoming concerts in the same city, closest in time
+// (within three weeks either side), listed chronologically.
+const DAY = 86_400_000;
+const related = city
+  ? upcoming
+      .filter((c) => c.id !== concert.id && cityForVenue(c.data.venue) === city)
+      .map((c) => ({ c, diff: Math.abs(c.data.date.getTime() - data.date.getTime()) }))
+      .filter(({ diff }) => diff <= 21 * DAY)
+      .sort((a, b) => a.diff - b.diff)
+      .slice(0, 6)
+      .map(({ c }) => c)
+      .sort((a, b) => a.data.date.getTime() - b.data.date.getTime() || (a.data.time ?? '').localeCompare(b.data.time ?? ''))
+  : [];
 const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(data.venue)}`;
 const eventSchema = musicEventSchema(concert, Astro.site ?? Astro.url);
 
@@ -50,30 +66,32 @@ const metaDescription =
   <ConcertBrowser concerts={upcoming}>
     <SiteAbout slot="footer" />
 
-    <div slot="main" class={styles.main} style={`--vc:${vc};--vc-text:${vcText};--vc-tint:${vcTint};--vc-tint-dark:${vcTintDark}`}>
-      <a class={styles.back} href="/" data-back>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M15 6l-6 6 6 6" />
-        </svg>
-        Alla konserter
-      </a>
+    <a slot="toolbar" class={styles.back} href="/" data-back>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M15 6l-6 6 6 6" />
+      </svg>
+      Alla konserter
+    </a>
 
+    <div slot="main" class={styles.main} style={`--vc:${vc};--vc-text:${vcText};--vc-tint:${vcTint};--vc-tint-dark:${vcTintDark}`}>
       <article class={styles.wrap}>
         <header class={styles.hero}>
           <div class={styles.heroHead}>
-            <span class={styles.venue}>{data.venue}</span>
+            {hasVenuePage ? (
+              <a class={styles.venue} href={venuePath(data.venue)} title={`Alla konserter på ${data.venue}`}>
+                {data.venue}
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+              </a>
+            ) : (
+              <span class={styles.venue}>{data.venue}</span>
+            )}
+            <FavoriteButton id={concert.id} title={data.artist} variant="round" />
           </div>
 
           <h1 class={styles.artist}>{data.artist}</h1>
           {showTitle && <p class={styles.title}>{data.title}</p>}
 
           <dl class={styles.facts}>
-            {city && (
-              <div class={styles.fact}>
-                <dt>Stad</dt>
-                <dd>{city}</dd>
-              </div>
-            )}
             <div class={styles.fact}>
               <dt>Datum</dt>
               <dd>{formatDate(data.date)}</dd>
@@ -82,6 +100,12 @@ const metaDescription =
               <div class={styles.fact}>
                 <dt>Tid</dt>
                 <dd>{data.time}</dd>
+              </div>
+            )}
+            {city && (
+              <div class={styles.fact}>
+                <dt>Stad</dt>
+                <dd>{city}</dd>
               </div>
             )}
             {data.price && (
@@ -106,7 +130,11 @@ const metaDescription =
 
           <div class={styles.actions}>
             {data.ticketUrl && (
-              <a class={styles.cta} href={data.ticketUrl} target="_blank" rel="noopener">
+              <a class={styles.secondary} href={data.ticketUrl} target="_blank" rel="noopener">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 9V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a3 3 0 0 0 0 6v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a3 3 0 0 0 0-6Z" />
+                  <path d="M13 5v2M13 11v2M13 17v2" />
+                </svg>
                 Köp biljetter
               </a>
             )}
@@ -119,7 +147,13 @@ const metaDescription =
               uid={concert.id}
               variant="full"
             />
-            <FavoriteButton id={concert.id} title={data.artist} />
+            <a class={styles.secondary} href={mapsUrl} target="_blank" rel="noopener">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 10c0 7-9 12-9 12s-9-5-9-12a9 9 0 0 1 18 0Z" />
+                <circle cx="12" cy="10" r="3" />
+              </svg>
+              Visa på karta
+            </a>
             {data.venueUrl && (
               <a class={styles.secondary} href={data.venueUrl} target="_blank" rel="noopener">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -129,13 +163,6 @@ const metaDescription =
                 Webbplats
               </a>
             )}
-            <a class={styles.secondary} href={mapsUrl} target="_blank" rel="noopener">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M21 10c0 7-9 12-9 12s-9-5-9-12a9 9 0 0 1 18 0Z" />
-                <circle cx="12" cy="10" r="3" />
-              </svg>
-              Visa på karta
-            </a>
           </div>
         </header>
 
@@ -144,30 +171,36 @@ const metaDescription =
             <Content />
           </div>
         )}
+
+        {related.length > 0 && (
+          <section class={styles.related} aria-labelledby="related-heading">
+            <h2 id="related-heading" class={styles.relatedHeading}>Mer jazz i {city} runt samma tid</h2>
+            <ul class={styles.relatedList}>
+              {related.map((c) => (
+                <li>
+                  <a class={styles.relatedItem} href={`/concerts/${c.id}`} style={`--rc:${venueColor(c.data.venue)}`}>
+                    <span class={styles.relatedDate}>
+                      <span class={styles.relatedDay}>{c.data.date.getDate()}</span>
+                      <span class={styles.relatedMonth}>{formatDate(c.data.date, { month: 'short' }).replace('.', '')}</span>
+                    </span>
+                    <span class={styles.relatedText}>
+                      <span class={styles.relatedArtist}>{c.data.artist}</span>
+                      <span class={styles.relatedMeta}>
+                        {formatDate(c.data.date, { weekday: 'long' })}{c.data.time && ` ${c.data.time}`} · {c.data.venue}
+                      </span>
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </article>
     </div>
   </ConcertBrowser>
 </Layout>
 
 <script>
-  // Make "Alla konserter" return to the filtered listing the visitor came from.
-  function initBack() {
-    const back = document.querySelector<HTMLAnchorElement>('[data-back]');
-    if (!back) return;
-    // Point the link at the remembered listing URL (also makes right-click /
-    // open-in-new-tab and direct-landing fall back sensibly).
-    const last = sessionStorage.getItem('jk:lastListing');
-    if (last) back.setAttribute('href', last);
-    if (back.dataset.bound) return;
-    back.dataset.bound = '1';
-    back.addEventListener('click', (e) => {
-      // Came from the listing this session → go back so filters AND scroll
-      // position are restored; otherwise let the href navigation happen.
-      if (sessionStorage.getItem('jk:lastListing') && history.length > 1) {
-        e.preventDefault();
-        history.back();
-      }
-    });
-  }
-  document.addEventListener('astro:page-load', initBack);
+  import { initBackLink } from '../../lib/backLink';
+  document.addEventListener('astro:page-load', initBackLink);
 </script>

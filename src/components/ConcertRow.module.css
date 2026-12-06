@@ -104,17 +104,9 @@
   margin-left: auto;
 }
 
-.chevron {
-  width: 18px;
-  height: 18px;
-  color: var(--color-muted);
-  flex-shrink: 0;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .row:hover .chevron {
-    color: var(--color-accent);
-  }
+/* Venue pages: no badge, so the title gets the room. */
+.noVenue {
+  padding-inline: var(--space-3);
 }
 
 @media (max-width: 768px) {
@@ -127,8 +119,8 @@
   }
   .venue {
     width: auto;
-    /* Leave room for heart + calendar + chevron so they never wrap below. */
-    max-width: calc(100% - 130px);
+    /* Leave room for heart + calendar so they never wrap below. */
+    max-width: calc(100% - 104px);
     min-width: 0;
     flex-shrink: 1;
     order: -1;
@@ -155,5 +147,14 @@
   }
   .sub {
     display: block;
+  }
+  /* Without a badge there's no top line: title and actions share a row. */
+  .noVenue {
+    flex-wrap: nowrap;
+  }
+  .noVenue .main {
+    order: 0;
+    flex: 1;
+    flex-basis: auto;
   }
 }

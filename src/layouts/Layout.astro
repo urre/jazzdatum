@@ -67,18 +67,35 @@ const schemas = [websiteSchema, orgSchema, ...pageSchemas];
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#181520" />
     {/* Set the theme before first paint to avoid a flash. Uses a saved choice
-        if present, otherwise the OS preference. The toggle lives in the footer. */}
+        if present, otherwise the OS preference ("System"). The light / system /
+        dark switch is at the bottom of the sidebar (SiteAbout). */}
     <script is:inline>
       (() => {
-        try {
-          const saved = localStorage.getItem('theme');
-          const theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-          document.documentElement.dataset.theme = theme;
-          if (saved) {
-            const color = saved === 'dark' ? '#181520' : '#ffffff';
-            document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', color));
-          }
-        } catch (e) {}
+        const apply = (doc) => {
+          try {
+            const saved = localStorage.getItem('theme');
+            const theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+            doc.documentElement.dataset.theme = theme;
+            if (saved) {
+              const color = saved === 'dark' ? '#181520' : '#ffffff';
+              doc.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', color));
+            }
+          } catch (e) {}
+        };
+        apply(document);
+        // ClientRouter replaces <html>'s attributes with the incoming page's,
+        // which drops data-theme — set it on the new document before it swaps
+        // in, so there's no light flash either.
+        if (!window.__jkThemeBound) {
+          window.__jkThemeBound = true;
+          document.addEventListener('astro:before-swap', (e) => apply(e.newDocument));
+          // "System" (nothing saved): follow the OS switching light/dark live.
+          window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+            try {
+              if (!localStorage.getItem('theme')) apply(document);
+            } catch (e) {}
+          });
+        }
       })();
     </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />

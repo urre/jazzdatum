@@ -4,7 +4,15 @@
   border-top: 1px solid var(--color-border);
 }
 
-.about h2 {
+/* Phones: the filter panel is open space, no divider needed */
+@media (max-width: 900px) {
+  .about {
+    border-top: none;
+    padding-top: 0;
+  }
+}
+
+.heading {
   font-size: 0.95rem;
   margin-bottom: var(--space-2);
 }
@@ -23,44 +31,48 @@
   font-weight: 600;
 }
 
-.themeToggle {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
+/* Theme: small light / system / dark switch at the bottom of the sidebar */
+.themeRow {
+  display: flex;
   margin-top: var(--space-4);
-  font: inherit;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--color-ink);
-  background: var(--color-surface);
+}
+
+.themeSwitch {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-pill);
-  padding: var(--space-2) var(--space-4);
+  background: var(--color-bg);
+}
+
+.themeSwitch button {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 26px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-muted);
   cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  transition: background 0.15s ease, color 0.15s ease;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .themeToggle:hover {
-    color: var(--color-accent);
-    border-color: var(--color-accent);
-    background: var(--color-bg-grey);
+  .themeSwitch button:hover {
+    color: var(--color-ink);
   }
 }
 
-.themeToggle svg {
-  flex-shrink: 0;
+.themeSwitch button[aria-checked='true'] {
+  background: var(--color-surface);
+  color: var(--color-accent);
+  box-shadow: var(--shadow-sm);
 }
 
-/* Show the moon in light mode (click → dark), the sun in dark mode (click → light). */
-.iconSun {
-  display: none;
-}
-
-:global(html[data-theme='dark']) .iconMoon {
-  display: none;
-}
-
-:global(html[data-theme='dark']) .iconSun {
-  display: block;
+.themeSwitch button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
 }

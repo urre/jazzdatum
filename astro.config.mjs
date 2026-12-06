@@ -20,7 +20,11 @@ const scopedName = (name, filename) => {
 // https://astro.build/config
 export default defineConfig({
   site: 'https://jazzkonserter.se',
-  integrations: [mdx(), sitemap()],
+  // Favourites are per browser — keep /favoriter out of the sitemap.
+  integrations: [mdx(), sitemap({ filter: (page) => !page.includes('/favoriter') })],
+  // Dev only: let other devices on the LAN reach the server by the Mac's
+  // Bonjour name (e.g. http://urbanm5.local:4321).
+  server: { allowedHosts: ['.local'] },
   vite: {
     css: {
       modules: { generateScopedName: scopedName },

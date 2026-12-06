@@ -40,6 +40,30 @@ export async function getPastConcerts(): Promise<Concert[]> {
     .reverse();
 }
 
+const TRANSLIT: Record<string, string> = { å: 'a', ä: 'a', ö: 'o', é: 'e', è: 'e', ü: 'u', ø: 'o', æ: 'ae' };
+
+/** URL slug for a venue name: "Glenn Miller Café" → "glenn-miller-cafe". */
+export function venueSlug(venue: string): string {
+  return venue
+    .toLowerCase()
+    .replace(/[åäöéèüøæ]/g, (c) => TRANSLIT[c] ?? c)
+    .normalize('NFKD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/&/g, ' och ')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+/** Path of a venue's page. */
+export const venuePath = (venue: string) => `/spelstallen/${venueSlug(venue)}`;
+
+/** The venue's website, as most of its concerts give it ('' if none do). */
+export function venueWebsite(concerts: Concert[]): string {
+  const tally = new Map<string, number>();
+  for (const c of concerts) if (c.data.venueUrl) tally.set(c.data.venueUrl, (tally.get(c.data.venueUrl) ?? 0) + 1);
+  return [...tally].sort((a, b) => b[1] - a[1])[0]?.[0] ?? '';
+}
+
 /** Distinct venue names, alphabetically. */
 export function uniqueVenues(concerts: Concert[]): string[] {
   return [...new Set(concerts.map((c) => c.data.venue))].sort((a, b) =>

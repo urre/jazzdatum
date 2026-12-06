@@ -1,0 +1,63 @@
+---
+// Filter dropdown with checkboxes (pick several). The behaviour lives in
+// ConcertBrowser's script (createMulti), keyed by `data-multi={name}`.
+import styles from './MultiSelect.module.css';
+
+interface Props {
+  /** Filter key — also the URL param and the row's data-* attribute. */
+  name: string;
+  label: string;
+  /** Text when nothing is picked, e.g. "Alla städer". */
+  allLabel: string;
+  options: string[];
+  /** Adds a search box above the list (for long lists). */
+  searchable?: boolean;
+  searchPlaceholder?: string;
+}
+
+const { name, label, allLabel, options, searchable = false, searchPlaceholder = 'Sök…' } = Astro.props;
+const id = `cb-${name}`;
+---
+
+<span class={styles.label} id={`${id}-label`}>{label}</span>
+<div class={styles.multi} data-multi={name} data-all-label={allLabel}>
+  <button
+    type="button"
+    id={id}
+    class={styles.button}
+    aria-haspopup="true"
+    aria-expanded="false"
+    aria-controls={`${id}-panel`}
+    aria-labelledby={`${id}-label ${id}`}
+    data-multi-btn
+  >
+    <span class={styles.summary} data-multi-summary>{allLabel}</span>
+    <svg class={styles.chevron} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M6 9l6 6 6-6" />
+    </svg>
+  </button>
+  <div class:list={[styles.panel, searchable && styles.wide]} id={`${id}-panel`} role="group" aria-labelledby={`${id}-label`} data-multi-panel hidden>
+    {searchable && (
+      <div class={styles.searchWrap}>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3" />
+        </svg>
+        <input type="search" class={styles.search} placeholder={searchPlaceholder} aria-label={searchPlaceholder} data-multi-search />
+      </div>
+    )}
+    <div class={styles.list}>
+      {options.map((o) => (
+        <label class={styles.opt} data-multi-label={o.toLowerCase()}>
+          <input type="checkbox" value={o} data-multi-opt />
+          <span class={styles.name}>{o}</span>
+          <span class={styles.count} data-multi-count></span>
+        </label>
+      ))}
+      {searchable && <p class={styles.none} data-multi-none hidden>Inga träffar</p>}
+    </div>
+    <div class={styles.foot}>
+      <button type="button" class={styles.clear} data-multi-clear>{allLabel}</button>
+      <button type="button" class={styles.done} data-multi-done>Klar</button>
+    </div>
+  </div>
+</div>

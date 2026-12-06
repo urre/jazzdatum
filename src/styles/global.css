@@ -32,9 +32,9 @@
   --color-field: #ffffff;
   --color-field-border: #ece5d8;
 
-  /* Brand accent (blue) */
-  --color-accent: #2f6fe0;
-  --color-accent-soft: #dbe7fb;
+  /* Brand accent — warm terracotta/brass, in the family of the venue palette */
+  --color-accent: #b4492b;
+  --color-accent-soft: #f8e3da;
   --color-accent-ink: #ffffff;
 
   /* Playful accent palette (cards, avatars, highlights) */
@@ -90,9 +90,9 @@
   --color-field: #0e0c14;
   --color-field-border: #3c3552;
 
-  --color-accent: #6d97f0;
-  --color-accent-soft: #233152;
-  --color-accent-ink: #ffffff;
+  --color-accent: #e8865f;
+  --color-accent-soft: #3a2420;
+  --color-accent-ink: #1f1a2e;
 
   --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.4);
   --shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
@@ -170,14 +170,14 @@ img {
   border-radius: var(--radius-pill);
   text-decoration: none;
   font-weight: 600;
-  box-shadow: 0 8px 20px rgba(47, 111, 224, 0.28);
+  box-shadow: 0 8px 20px rgba(180, 73, 43, 0.28);
   transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .button:hover {
     transform: translateY(-2px);
-    box-shadow: 0 12px 26px rgba(47, 111, 224, 0.34);
+    box-shadow: 0 12px 26px rgba(180, 73, 43, 0.34);
   }
 }
 

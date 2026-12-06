@@ -1,0 +1,18 @@
+---
+// Permalink for the favourites view. Same listing as the start page; the
+// browser script sees the /favoriter path and starts with favourites on.
+// Favourites live in the visitor's browser, so this page is per device and
+// kept out of the sitemap.
+import Layout from '../layouts/Layout.astro';
+import ConcertBrowser from '../components/ConcertBrowser.astro';
+import SiteAbout from '../components/SiteAbout.astro';
+import { getUpcomingConcerts } from '../lib/concerts';
+
+const upcoming = await getUpcomingConcerts();
+---
+
+<Layout title="Favoriter" description="Dina sparade jazzkonserter på Jazzkonserter.se." fullWidth>
+  <ConcertBrowser concerts={upcoming} favoritesPage>
+    <SiteAbout slot="footer" />
+  </ConcertBrowser>
+</Layout>

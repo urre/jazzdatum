@@ -1,27 +1,15 @@
 .browser {
+  /* Height of the main area's top bar; the sidebar's "Filter" head matches it
+     so their dividing lines meet. */
+  --bar-h: 4.75rem;
   display: grid;
-  grid-template-columns: 30% minmax(0, 1fr);
+  grid-template-columns: clamp(17rem, 24%, 22rem) minmax(0, 1fr);
   gap: 0;
   align-items: stretch;
   min-height: 100dvh;
 }
 
 /* Site name at the top of the sidebar */
-.titleRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  margin-bottom: var(--space-5);
-}
-
-.pageTitle {
-  font-size: 1.5rem;
-  font-weight: 700;
-  line-height: 1.1;
-}
-
 /* Top-level "Favoriter" toggle — shows only saved concerts */
 .favToggle {
   display: inline-flex;
@@ -42,14 +30,14 @@
 
 @media (hover: hover) and (pointer: fine) {
   .favToggle:hover {
-    color: var(--c-pink);
+    color: var(--color-accent);
     background: var(--color-bg-grey);
   }
 }
 
 .favToggle[aria-pressed='true'] {
-  color: var(--c-pink);
-  border-color: var(--c-pink);
+  color: var(--color-accent);
+  border-color: var(--color-accent);
 }
 
 .favToggle[aria-pressed='true'] svg {
@@ -60,8 +48,8 @@
   min-width: 1.4em;
   padding: 0 var(--space-1);
   border-radius: var(--radius-pill);
-  background: var(--c-pink);
-  color: #fff;
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
   font-size: 0.75rem;
   line-height: 1.4;
   text-align: center;
@@ -69,17 +57,6 @@
 
 .favCount[hidden] {
   display: none;
-}
-
-.pageTitle a {
-  color: inherit;
-  text-decoration: none;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .pageTitle a:hover {
-    text-decoration: underline;
-  }
 }
 
 /* ---- Sidebar (edge-to-edge, flush left, full height) ---- */
@@ -99,6 +76,13 @@
   display: none;
 }
 
+.toggleCount,
+.apply,
+.results[hidden],
+.pagination[hidden] {
+  display: none;
+}
+
 .sidebarHead {
   display: flex;
   align-items: flex-start;
@@ -109,36 +93,65 @@
   border-bottom: 1px solid var(--color-border);
 }
 
+/* Desktop: the "Filter" head is exactly as tall as the main area's top bar
+   and its line runs edge to edge, so the two lines meet as one. */
+@media (min-width: 901px) {
+  .sidebarHead {
+    align-items: center;
+    height: calc(var(--bar-h) + 1px); /* top bar + the line under it */
+    margin: calc(-1 * var(--space-6)) calc(-1 * var(--space-6)) var(--space-5);
+    padding: 0 var(--space-6);
+  }
+}
+
 .sidebarTitle {
   font-size: 1.15rem;
   font-weight: 700;
   color: var(--color-ink);
 }
 
-.activeCount {
-  font-size: 0.8rem;
-  color: var(--color-muted);
-  margin-top: 2px;
-}
-
+/* "[1] Rensa ×" — a pill that appears only while filters are on */
 .reset {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
+  gap: var(--space-2);
   flex-shrink: 0;
   font: inherit;
   font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
+  color: var(--color-ink);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  padding: var(--space-1) var(--space-3) var(--space-1) var(--space-1);
+  border-radius: var(--radius-pill);
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.reset[hidden] {
+  display: none;
+}
+
+.reset svg {
   color: var(--color-muted);
-  background: none;
-  border: none;
-  padding: var(--space-1) var(--space-2);
-  border-radius: var(--radius-sm);
+}
+
+.resetCount {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.4rem;
+  height: 1.4rem;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  font-size: 0.75rem;
+  font-weight: 700;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .reset:hover {
+    border-color: var(--color-accent);
     color: var(--color-accent);
     background: var(--color-bg-grey);
   }
@@ -225,6 +238,96 @@
   background: var(--color-surface);
 }
 
+/* Pagination and Favoriter sit together at the right end of the toolbar.
+   Fixed min-height so the bar is identical on the listing and concert pages. */
+.toolbar {
+  justify-content: flex-start;
+  min-height: var(--bar-h);
+}
+/* Concert pages: the venue-tinted content fills the rest of the column */
+.browser[data-mode='detail'] .main {
+  display: flex;
+  flex-direction: column;
+}
+/* Same dividing line under the bar as the listing (its results border), and
+   the back button lined up with the concert content's left edge. */
+.browser[data-mode='detail'] .toolbar {
+  border-bottom: 1px solid var(--color-border);
+  /* Left: back button lines up with the content. Right: same inset as the
+     listing, so Favoriter sits in exactly the same spot on both pages. */
+  padding-inline: var(--space-8) var(--space-6);
+}
+.paginationTop,
+.toolbar .favToggle {
+  margin-left: auto;
+}
+.paginationTop:not([hidden]) + .favToggle {
+  margin-left: 0;
+}
+.toolbar .favToggle {
+  font-size: 0.9rem;
+  padding: var(--space-2) var(--space-4);
+  box-shadow: var(--shadow-sm);
+}
+/* Tight toolbar: the top pagination drops its words (arrows + "Sida x / y")
+   so Favoriter keeps its label and looks the same as on concert pages. */
+@media (max-width: 1200px) {
+  .paginationTop .pageBtnLabel {
+    display: none;
+  }
+  .toolbar .favToggle {
+    padding: var(--space-2) var(--space-3);
+  }
+}
+
+/* "Favoriter" heading in the toolbar while the favourites filter is on */
+.favHeading {
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.2;
+  margin: 0;
+  color: var(--color-ink);
+}
+
+.favHeading[hidden] {
+  display: none;
+}
+
+/* "Lägg alla i kalender" — favourites view only, next to the count */
+.favCal[hidden] {
+  display: none;
+}
+
+.favCal button {
+  font: inherit;
+  width: 100%;
+  text-align: left;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+/* Same size as the Favoriter pill; menu opens to the right */
+.favCal summary {
+  font-size: 0.9rem;
+  padding: var(--space-2) var(--space-4);
+}
+
+.favCal details > div {
+  left: 0;
+  right: auto;
+  min-width: 230px;
+}
+
+@media (max-width: 480px) {
+  .favCalLabel {
+    display: none;
+  }
+  .favCal summary {
+    padding: var(--space-2) var(--space-3);
+  }
+}
+
 .count {
   font-size: 0.9rem;
   color: var(--color-muted);
@@ -246,11 +349,9 @@
 }
 
 .dateHeading {
-  font-size: 0.75rem;
+  font-size: 1.05rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--color-muted);
+  color: var(--color-ink);
   margin: var(--space-4) 0 var(--space-3);
   padding: var(--space-2) 0;
   border-bottom: 1px solid var(--color-border);
@@ -266,7 +367,7 @@
 }
 
 .todayPill {
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   letter-spacing: 0.04em;
   line-height: 1;
   color: var(--color-accent-ink);
@@ -285,18 +386,74 @@
   padding: 0;
 }
 
+/* Empty states: icon badge, short heading, hint, optional action */
 .empty,
 .noResults {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-2);
+  padding: var(--space-12) var(--space-6);
   color: var(--color-muted);
   background: var(--color-surface);
-  border: 1px dashed var(--color-border);
-  border-radius: var(--radius);
-  padding: var(--space-8);
-  text-align: center;
 }
 
 .noResults {
   display: none;
+}
+
+.emptyIcon {
+  display: grid;
+  place-items: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  margin-bottom: var(--space-3);
+  border-radius: 50%;
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+
+.noResults [data-icon='heart'],
+.noResults[data-kind='favorites'] [data-icon='search'] {
+  display: none;
+}
+.noResults[data-kind='favorites'] [data-icon='heart'] {
+  display: block;
+}
+
+.emptyTitle {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+.emptyText {
+  max-width: 28rem;
+  line-height: 1.5;
+}
+
+.emptyAction {
+  margin-top: var(--space-4);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  color: var(--color-accent-ink);
+  background: var(--color-accent);
+  border: none;
+  border-radius: var(--radius-pill);
+  padding: var(--space-3) var(--space-6);
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .emptyAction:hover {
+    filter: brightness(1.08);
+  }
+}
+
+.emptyAction:active {
+  transform: translateY(1px);
 }
 
 /* ---- Pagination ---- */
@@ -312,7 +469,8 @@
 }
 
 .paginationTop {
-  margin: 0;
+  /* margin-left: auto pushes pagination + Favoriter to the right edge */
+  margin: 0 0 0 auto;
   padding: 0;
   background: none;
 }
@@ -358,11 +516,30 @@
     padding: 0 var(--space-4);
     min-height: 0;
   }
+  /* No box around the filters: the Filter pill alone, edges flush with the
+     concert card below. */
   .sidebar {
-    border: 1px solid var(--color-border);
+    border: none;
+    background: none;
   }
   .sidebarInner {
     position: static;
+    padding: var(--space-4) 0 0;
+  }
+  /* Open filters: the pill already says "Filter", so drop the repeated
+     title and the line under the Rensa row. */
+  .sidebarHead {
+    align-items: center;
+    padding-bottom: 0;
+    margin-bottom: var(--space-4);
+    border-bottom: none;
+  }
+  .sidebarTitle {
+    display: none;
+  }
+  /* Nothing to clear → no empty row above the fields */
+  .sidebarHead:has(.reset[hidden]) {
+    display: none;
   }
   /* Concert pages: the concert comes first, the filters below it. */
   .browser[data-mode='detail'] .sidebar {
@@ -378,13 +555,83 @@
     font-weight: 700;
     cursor: pointer;
     color: var(--color-ink);
-    background: var(--color-bg);
+    background: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-pill);
     padding: var(--space-3) var(--space-5);
   }
-  .filterToggle span {
+  .filterToggle span:first-of-type {
     margin-right: auto;
+  }
+  /* Active-filter count on the collapsed Filter button */
+  .toggleCount {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.5rem;
+    height: 1.5rem;
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-pill);
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+  .toggleCount[hidden] {
+    display: none;
+  }
+
+  /* Close the filters and show the results */
+  .apply {
+    display: block;
+    width: 100%;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    color: var(--color-accent-ink);
+    background: var(--color-accent);
+    border: none;
+    border-radius: var(--radius-pill);
+    padding: var(--space-3) var(--space-5);
+    margin-bottom: var(--space-5);
+  }
+
+  /* Phones, listing: Favoriter moves up beside the site name, the top
+     pagination goes (it stays below the list) and the bar shrinks to a slim
+     count line, so the first concerts show without scrolling. */
+        .browser[data-mode='list'] {
+    gap: var(--space-3);
+  }
+  .browser[data-mode='list'] .toolbar {
+    min-height: 0;
+    /* Count lines up with the card text; the heart with the card edge */
+    padding: 0 0 0 var(--space-6);
+    background: none;
+  }
+  .browser[data-mode='list'] .paginationTop {
+    display: none;
+  }
+  /* Favoriter sits at the end of the slim count line */
+  .browser[data-mode='list'] .toolbar .favToggle {
+    margin-left: auto;
+  }
+  .browser[data-mode='list'] .toolbar .favLabel {
+    display: none;
+  }
+
+  /* Phones: the concert is its own card, so no divider is needed */
+  .browser[data-mode='detail'] .toolbar {
+    border-bottom: none;
+    /* One row, edges flush with the concert card below */
+    flex-wrap: nowrap;
+    gap: var(--space-3);
+    min-height: 0;
+    padding: var(--space-4) 0 var(--space-4);
+  }
+
+  /* Concert pages on phones: just the concert, no heading or filters. */
+  .browser[data-mode='detail'] .sidebar {
+    display: none;
   }
   .toggleChevron {
     transition: transform 0.15s ease;
@@ -403,6 +650,13 @@
 
   .results {
     border: 1px solid var(--color-border);
+  }
+}
+
+/* Very narrow phones: Favoriter shrinks to heart + count to keep one row */
+@media (max-width: 380px) {
+  .browser[data-mode='detail'] .toolbar .favLabel {
+    display: none;
   }
 }
 
