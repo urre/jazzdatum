@@ -104,10 +104,42 @@
   }
 }
 
+/* Site name with a home icon — always leads to the start page */
 .sidebarTitle {
-  font-size: 1.15rem;
+  display: flex;
+  margin: 0;
+  /* Same look whether it's the h1 (start page) or a <p> (other pages):
+     pin what the global heading rule would otherwise change. */
+  font-family: var(--font-sans);
+  font-size: 1rem;
   font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  min-width: 0;
+}
+
+.homeLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
   color: var(--color-ink);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.15s ease;
+}
+
+.homeLink svg {
+  flex-shrink: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .homeLink:hover {
+    color: var(--color-accent);
+  }
+}
+
+.homeLink:active {
+  transform: translateY(1px);
 }
 
 /* "[1] Rensa ×" — a pill that appears only while filters are on */
@@ -130,6 +162,21 @@
 
 .reset[hidden] {
   display: none;
+}
+
+/* Desktop: next to the site name there's only room for "[n] ×" — the word
+   lives on in the tooltip and the screen-reader label. */
+@media (min-width: 901px) {
+  .sidebarHead {
+    gap: var(--space-2);
+  }
+  .resetLabel {
+    display: none;
+  }
+  .reset {
+    gap: var(--space-1);
+    padding-right: var(--space-2);
+  }
 }
 
 .reset svg {
@@ -319,13 +366,38 @@
   min-width: 230px;
 }
 
-@media (max-width: 480px) {
+/* Narrow desktop: the calendar button drops its words so the favourites
+   toolbar (back pill, heading, count, buttons) stays on one row */
+@media (min-width: 901px) and (max-width: 1200px) {
   .favCalLabel {
     display: none;
   }
   .favCal summary {
     padding: var(--space-2) var(--space-3);
   }
+}
+
+@media (max-width: 600px) {
+  .favCalLabel {
+    display: none;
+  }
+  .favCal summary {
+    padding: var(--space-2) var(--space-3);
+  }
+}
+
+/* "‹ Alla konserter" — favourites view only. Desktop: just the pill, first
+   in the toolbar row like on concert pages; phones give it a row of its own. */
+.favExit {
+  display: contents;
+}
+.favExit[hidden] {
+  display: none;
+}
+
+/* Desktop: no box of its own, heading and count sit in the toolbar row */
+.toolbarTitle {
+  display: contents;
 }
 
 .count {
@@ -604,8 +676,9 @@
   }
   .browser[data-mode='list'] .toolbar {
     min-height: 0;
-    /* Count lines up with the card text; the heart with the card edge */
-    padding: 0 0 0 var(--space-6);
+    /* Count lines up with the card text; the heart sits inset from the
+       card's rounded corner instead of flush with its edge */
+    padding: 0 var(--space-4) var(--space-3) var(--space-6);
     background: none;
   }
   .browser[data-mode='list'] .paginationTop {
@@ -617,6 +690,42 @@
   }
   .browser[data-mode='list'] .toolbar .favLabel {
     display: none;
+  }
+  /* Favourites page: heading with the count under it on the left; the
+     calendar and heart buttons on the right, centred against both lines. */
+  .favExit {
+    display: block;
+    flex-basis: 100%;
+    /* Flush with the card edge, where concert pages put the same pill */
+    margin-left: calc(-1 * var(--space-6));
+    /* …and still a full row, so the heading can't squeeze in beside it */
+    margin-right: var(--space-6);
+  }
+  .browser[data-mode='list'] .toolbar {
+    column-gap: var(--space-2);
+  }
+  .toolbarTitle {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    /* Basis 0 so the buttons never wrap below it */
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .toolbarTitle .count {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .browser[data-mode='list'] .favCal {
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+  .browser[data-mode='list'] .favCal:not([hidden]) ~ .favToggle {
+    margin-left: 0;
+  }
+  .browser[data-mode='list'] .toolbar .favToggle {
+    flex-shrink: 0;
   }
 
   /* Phones: the concert is its own card, so no divider is needed */
