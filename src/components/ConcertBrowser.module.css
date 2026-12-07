@@ -290,6 +290,9 @@
 .toolbar {
   justify-content: flex-start;
   min-height: var(--bar-h);
+  /* Menus opened from the bar (favourites calendar) sit above the list */
+  position: relative;
+  z-index: 5;
 }
 /* Concert pages: the venue-tinted content fills the rest of the column */
 .browser[data-mode='detail'] .main {
@@ -720,6 +723,12 @@
   .browser[data-mode='list'] .favCal {
     margin-left: auto;
     flex-shrink: 0;
+  }
+  /* The button sits at the right on phones: open the menu leftwards so
+     both options (.ics and Google) stay on screen */
+  .favCal details > div {
+    left: auto;
+    right: 0;
   }
   .browser[data-mode='list'] .favCal:not([hidden]) ~ .favToggle {
     margin-left: 0;
