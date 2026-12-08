@@ -186,7 +186,7 @@
 }
 
 .done {
-  background: var(--color-accent);
+  background: var(--color-accent-fill);
   border: 1px solid var(--color-accent);
   color: var(--color-accent-ink);
 }

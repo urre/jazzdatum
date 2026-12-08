@@ -55,6 +55,9 @@
   gap: var(--space-3);
   /* Breathing room between the venue badge and the title */
   margin-bottom: var(--space-6);
+  /* As tall as the favourite button beside the badge on concert pages, so
+     the badge and title sit exactly as high on venue pages (no heart) */
+  min-height: 48px;
 }
 
 .venue {
