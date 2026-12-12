@@ -7,6 +7,10 @@ export const VENUE_ALIASES = {
   'Nefertiti Jazz Club': 'Nefertiti',
   'Unity Jazz Göteborg': 'Unity Jazz',
   'Konserthuset': 'Konserthuset Stockholm',
+  'Musikens Hus & Hängmattan Kök & Bar': 'Musikens Hus',
+  'Playhouse': 'Playhouse Valand',
+  'Jazzklubben Playhouse på Valand': 'Playhouse Valand',
+  'Västerås konserthus': 'Västerås Konserthus',
 };
 
 // Sources in the skill that `npm run scrape` doesn't cover yet. Claude (or

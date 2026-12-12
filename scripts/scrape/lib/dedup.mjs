@@ -54,13 +54,15 @@ export function createMatcher({ existing, cityOf }) {
   const add = (c) => {
     if (!byDate.has(c.date)) byDate.set(c.date, []);
     byDate.get(c.date).push(c);
-    if (c.ticketUrl) urls.add(normUrl(c.ticketUrl));
+    // Keyed with the date: one ticket link can cover several shows (festival
+    // packages, matinée + evening), and those are separate concerts.
+    if (c.ticketUrl) urls.add(`${c.date}|${normUrl(c.ticketUrl)}`);
   };
   existing.forEach(add);
 
   /** → { status: 'duplicate' | 'possible' | 'new', match? } */
   function check(c) {
-    if (c.ticketUrl && urls.has(normUrl(c.ticketUrl))) return { status: 'duplicate', reason: 'ticketUrl' };
+    if (c.ticketUrl && urls.has(`${c.date}|${normUrl(c.ticketUrl)}`)) return { status: 'duplicate', reason: 'ticketUrl' };
     const venueSlug = slugify(c.venue);
     const city = cityOf(c.venue) || c.city || '';
     let possible = null;

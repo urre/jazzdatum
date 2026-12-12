@@ -1,0 +1,282 @@
+[
+  {
+    "key": "annedalskyrkan|midvinterklang|2026-12-12",
+    "date": "2026-12-12",
+    "title": "Midvinterklang",
+    "venue": "Annedalskyrkan",
+    "reason": "goteborg.com: jazz only mentioned in the text — jazz?"
+  },
+  {
+    "key": "musikens-hus|klubb-at-last|2026-12-12",
+    "date": "2026-12-12",
+    "title": "Klubb At Last",
+    "venue": "Musikens Hus",
+    "reason": "goteborg.com: jazz only mentioned in the text — jazz?"
+  },
+  {
+    "key": "fasching|klubbn|2026-12-14",
+    "date": "2026-12-14",
+    "title": "KlubbN",
+    "venue": "Fasching",
+    "reason": "tour with no venue — split per stop"
+  },
+  {
+    "key": "jacy-z-hotel-and-resort|candlelight-concert|2026-12-20",
+    "date": "2026-12-20",
+    "title": "Candlelight Concert",
+    "venue": "Jacy’z Hotel & Resort",
+    "reason": "goteborg.com: jazz only mentioned in the text — jazz?"
+  },
+  {
+    "key": "fasching|darya-and-manskensorkestern-10-ar-pa-fasching|2027-01-08",
+    "date": "2027-01-08",
+    "title": "Darya & Månskensorkestern 10 år på Fasching!",
+    "venue": "Fasching",
+    "reason": "Fasching night — jazz? (skip pure pop/rock/club nights)"
+  },
+  {
+    "key": "fasching|baba-stiltz|2027-01-14",
+    "date": "2027-01-14",
+    "title": "Baba Stiltz",
+    "venue": "Fasching",
+    "reason": "Fasching night — jazz? (skip pure pop/rock/club nights)"
+  },
+  {
+    "key": "musikens-hus|nynningen|2027-01-15",
+    "date": "2027-01-15",
+    "title": "Nynningen",
+    "venue": "Musikens Hus",
+    "reason": "goteborg.com: jazz only mentioned in the text — jazz?"
+  },
+  {
+    "key": "blackbird|vasen|2027-01-20",
+    "date": "2027-01-20",
+    "title": "Väsen",
+    "venue": "Blackbird",
+    "reason": "rejected: not jazz"
+  },
+  {
+    "key": "fasching|klubbn-spelar-soul|2027-01-22",
+    "date": "2027-01-22",
+    "title": "KlubbN spelar Soul!",
+    "venue": "Fasching",
+    "reason": "Fasching night — jazz? (skip pure pop/rock/club nights)"
+  },
+  {
+    "key": "fasching|the-james-and-karin-experience|2027-01-24",
+    "date": "2027-01-24",
+    "title": "The James & Karin Experience",
+    "venue": "Fasching",
+    "reason": "Fasching night — jazz? (skip pure pop/rock/club nights)"
+  },
+  {
+    "key": "oscarsgymnasiets-konsertsal|ale-moller-musik-and-anekdoter-fran-en-livsresa-varlden-over|2027-01-28",
+    "date": "2027-01-28",
+    "title": "Ale Möller - Musik & anekdoter från en livsresa världen över",
+    "venue": "Oscarsgymnasiets konsertsal",
+    "reason": "rejected: not jazz"
+  },
+  {
+    "key": "kulturhuset-stadsteatern|anastasia-sjunger-alf-robertson|2027-01-29",
+    "date": "2027-01-29",
+    "title": "Anastasía sjunger Alf Robertson",
+    "venue": "Kulturhuset Stadsteatern",
+    "reason": "Kulturhuset: jazz only in the description — jazz?"
+  },
+  {
+    "key": "jacy-z-hotel-and-resort|di-leva-2-0-klassiker-i-nytt-ljus|2027-01-30",
+    "date": "2027-01-30",
+    "title": "Di Leva 2.0 – Klassiker i nytt ljus",
+    "venue": "Jacy’z Hotel & Resort",
+    "reason": "goteborg.com: jazz only mentioned in the text — jazz?"
+  },
+  {
+    "key": "fasching|superstar-orkestar|2027-02-06",
+    "date": "2027-02-06",
+    "title": "Süperstar Orkestar",
+    "venue": "Fasching",
+    "reason": "Fasching night — jazz? (skip pure pop/rock/club nights)"
+  },
+  {
+    "key": "kulturhuset-stadsteatern|nordan-ale-moller-and-lena-willemark|2027-02-06",
+    "date": "2027-02-06",
+    "title": "Nordan - Ale Möller & Lena Willemark",
+    "venue": "Kulturhuset Stadsteatern",
+    "reason": "Kulturhuset: jazz only in the description — jazz?"
+  },
+  {
+    "key": "stora-teatern|lisa-nilsson-and-yukimi|2027-02-11",
+    "date": "2027-02-11",
+    "title": "Lisa Nilsson & Yukimi",
+    "venue": "Stora teatern",
+    "reason": "goteborg.com: jazz only mentioned in the text — jazz?"
+  },
+  {
+    "key": "monument|the-legendary-pink-dots-11-2|2027-02-11",
+    "date": "2027-02-11",
+    "title": "The Legendary Pink Dots 11/2",
+    "venue": "Monument",
+    "reason": "rejected: not jazz"
+  },
+  {
+    "key": "skottvangs-grufva|deltavling-1-skottvangs-alternativa-melodifestival|2027-02-13",
+    "date": "2027-02-13",
+    "title": "Deltävling 1 - Skottvångs Alternativa Melodifestival",
+    "venue": "Skottvångs Grufva",
+    "reason": "rejected: not jazz"
+  },
+  {
+    "key": "fasching|jay-jay-johansson|2027-02-14",
+    "date": "2027-02-14",
+    "title": "Jay-Jay Johansson",
+    "venue": "Fasching",
+    "reason": "Fasching night — jazz? (skip pure pop/rock/club nights)"
+  },
+  {
+    "key": "fasching|uje-brandelius-and-halva-hans-familj-spelar-kjell-hoglund|2027-02-19",
+    "date": "2027-02-19",
+    "title": "Uje Brandelius & Halva Hans Familj spelar Kjell Höglund",
+    "venue": "Fasching",
+    "reason": "Fasching night — jazz? (skip pure pop/rock/club nights)"
+  },
+  {
+    "key": "fasching|klubbn|2027-02-22",
+    "date": "2027-02-22",
+    "title": "KlubbN",
+    "venue": "Fasching",
+    "reason": "Fasching night — jazz? (skip pure pop/rock/club nights)"
+  },
+  {
+    "key": "restaurang-ester|tommy-castro-and-the-painkillers-us|2027-03-04",
+    "date": "2027-03-04",
+    "title": "Tommy Castro & The Painkillers (US)",
+    "venue": "Restaurang Ester",
+    "reason": "rejected: not jazz"
+  },
+  {
+    "key": "skottvangs-grufva|deltavling-2-skottvangs-alternativa-melodifestival|2027-03-06",
+    "date": "2027-03-06",
+    "title": "Deltävling 2- Skottvångs Alternativa Melodifestival",
+    "venue": "Skottvångs Grufva",
+    "reason": "rejected: not jazz"
+  },
+  {
+    "key": "fasching|hannah-williams-and-the-affirmations|2027-03-13",
+    "date": "2027-03-13",
+    "title": "Hannah Williams and The Affirmations",
+    "venue": "Fasching",
+    "reason": "Fasching night — jazz? (skip pure pop/rock/club nights)"
+  },
+  {
+    "key": "skottvangs-grufva|final-skottvangs-alternativa-melodifestival|2027-03-13",
+    "date": "2027-03-13",
+    "title": "Final - Skottvångs Alternativa Melodifestival",
+    "venue": "Skottvångs Grufva",
+    "reason": "rejected: not jazz"
+  },
+  {
+    "key": "goteborgs-konserthus|varkonsert-med-heyward-and-hardenberger|2027-03-17",
+    "date": "2027-03-17",
+    "title": "Vårkonsert med Heyward & Hardenberger",
+    "venue": "Göteborgs Konserthus",
+    "reason": "goteborg.com: jazz only mentioned in the text — jazz?"
+  },
+  {
+    "key": "goteborgs-konserthus|varkonsert-med-heyward-and-hardenberger|2027-03-18",
+    "date": "2027-03-18",
+    "title": "Vårkonsert med Heyward & Hardenberger",
+    "venue": "Göteborgs Konserthus",
+    "reason": "goteborg.com: jazz only mentioned in the text — jazz?"
+  },
+  {
+    "key": "kulturhuset-fregatten|anastasia-sjunger-alf-robertson|2027-03-24",
+    "date": "2027-03-24",
+    "title": "Anastasía sjunger Alf Robertson",
+    "venue": "Kulturhuset Fregatten",
+    "reason": "rejected: not jazz"
+  },
+  {
+    "key": "blackbird|magnus-carlson-and-gunnar-frick|2027-04-09",
+    "date": "2027-04-09",
+    "title": "Magnus Carlson & Gunnar Frick",
+    "venue": "Blackbird",
+    "reason": "rejected: not jazz"
+  },
+  {
+    "key": "fasching|a-r-kane-rudy-tambala|2027-04-10",
+    "date": "2027-04-10",
+    "title": "A.R. Kane (Rudy Tambala)",
+    "venue": "Fasching",
+    "reason": "Fasching night — jazz? (skip pure pop/rock/club nights)"
+  },
+  {
+    "key": "fasching|kazdoura|2027-04-14",
+    "date": "2027-04-14",
+    "title": "Kazdoura",
+    "venue": "Fasching",
+    "reason": "Fasching night — jazz? (skip pure pop/rock/club nights)"
+  },
+  {
+    "key": "jacy-z-hotel-and-resort|kee-marcello-and-storbandet|2027-04-16",
+    "date": "2027-04-16",
+    "title": "Kee Marcello & Storbandet",
+    "venue": "Jacy’z Hotel & Resort",
+    "reason": "rejected: not jazz"
+  },
+  {
+    "key": "stora-teatern|tomas-andersson-wij-tata-ditt-liv-tour|2027-04-30",
+    "date": "2027-04-30",
+    "title": "Tomas Andersson Wij – Täta ditt liv tour",
+    "venue": "Stora teatern",
+    "reason": "goteborg.com: jazz only mentioned in the text — jazz?"
+  },
+  {
+    "key": "fasching|joan-as-police-woman|2027-05-09",
+    "date": "2027-05-09",
+    "title": "Joan as Police Woman",
+    "venue": "Fasching",
+    "reason": "Fasching night — jazz? (skip pure pop/rock/club nights)"
+  },
+  {
+    "key": "fasching|roge|2027-05-19",
+    "date": "2027-05-19",
+    "title": "Rogé",
+    "venue": "Fasching",
+    "reason": "Fasching night — jazz? (skip pure pop/rock/club nights)"
+  },
+  {
+    "key": "restaurang-ester|nikki-hill-us|2027-05-20",
+    "date": "2027-05-20",
+    "title": "Nikki Hill (US)",
+    "venue": "Restaurang Ester",
+    "reason": "rejected: not jazz"
+  },
+  {
+    "key": "goteborgs-konserthus|forsommar-i-tangons-tecken|2027-05-23",
+    "date": "2027-05-23",
+    "title": "Försommar i tangons tecken",
+    "venue": "Göteborgs Konserthus",
+    "reason": "goteborg.com: jazz only mentioned in the text — jazz?"
+  },
+  {
+    "key": "jacy-z-hotel-and-resort|hardcore-superstar|2027-05-28",
+    "date": "2027-05-28",
+    "title": "Hardcore Superstar",
+    "venue": "Jacy’z Hotel & Resort",
+    "reason": "goteborg.com: jazz only mentioned in the text — jazz?"
+  },
+  {
+    "key": "restaurang-ester|big-creek-slim-and-li-l-dawnette-dk|2027-06-10",
+    "date": "2027-06-10",
+    "title": "Big Creek Slim & Li'l Dawnette (DK)",
+    "venue": "Restaurang Ester",
+    "reason": "rejected: not jazz"
+  },
+  {
+    "key": "lorensbergsteatern|christer-sjogren-and-elisabeth-andreassen|2027-11-03",
+    "date": "2027-11-03",
+    "title": "Christer Sjögren & Elisabeth Andreassen",
+    "venue": "Lorensbergsteatern",
+    "reason": "goteborg.com: jazz only mentioned in the text — jazz?"
+  }
+]

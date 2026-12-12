@@ -104,3 +104,13 @@ export function guessGenres(text, base = ['jazz']) {
   for (const [re, g] of GENRES) if (re.test(text ?? '')) out.add(g);
   return [...out];
 }
+
+/** "Artist – Tour name" / "Artist | extra" / "Artist: Show" → "Artist" */
+export function artistFrom(title) {
+  return String(title).split(/\s+[–—|•·]\s+|\s+-\s+|:\s+/)[0].trim() || title;
+}
+
+/** Genre words that mark an event as jazz when they appear in its title or lead. */
+export const JAZZY = /jazz|big ?band|storband|bebop|be bop|\bswing(?!ers)|dixieland|bossa/i;
+/** Weaker hint: small-ensemble names, common for jazz acts at club venues. */
+export const ENSEMBLE = /\b(trio|quartet|quintet|sextet|kvartett|kvintett|sextett)\b/i;

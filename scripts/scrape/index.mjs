@@ -27,9 +27,13 @@ import * as unity from './sources/unity.mjs';
 import * as nortic from './sources/nortic.mjs';
 import * as svenskjazz from './sources/svenskjazz.mjs';
 import * as tickster from './sources/tickster.mjs';
+import * as goteborg from './sources/goteborg.mjs';
+import * as stampen from './sources/stampen.mjs';
+import * as kulturhuset from './sources/kulturhuset.mjs';
+import * as vastmanland from './sources/vastmanland.mjs';
 
 // Order matters: the venue's own site wins over aggregators when deduping.
-const SOURCES = [glennmiller, nefertiti, unity, nortic, svenskjazz, tickster];
+const SOURCES = [glennmiller, nefertiti, unity, stampen, kulturhuset, vastmanland, nortic, svenskjazz, tickster, goteborg];
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '../..');

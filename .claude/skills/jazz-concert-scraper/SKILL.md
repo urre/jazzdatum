@@ -23,7 +23,8 @@ data**, then hand it to the script.
 
 Most sources are scraped by plain Node scripts in `scripts/scrape/` — **run
 that first and never re-fetch those sources by hand.** It fetches Nortic (incl.
-Fasching), Svensk Jazz, Tickster, Nefertiti, Unity Jazz and Glenn Miller Café
+Fasching), Svensk Jazz, Tickster, Nefertiti, Unity Jazz, Glenn Miller Café,
+Stampen, Kulturhuset Stadsteatern, Västmanlandsmusiken and goteborg.com
 in ~10 s, drops everything already on the site (fuzzy, cross-source), opens
 detail pages only for new Tickster rows, and writes `scripts/scrape/out/`:
 
@@ -78,6 +79,10 @@ This is the helper script's default `--content-dir`. Override with
 | 22 | Katrineholm Jazz- och Bluesfestival | https://www.katrineholmjazz.se/ | One-day festival at **Stora Djulö Herrgård, Katrineholm**, late July (2026 edition was 25 July). Static HTML, program is a time→artist table on the homepage; no prices or ticket links. `venue: "Stora Djulö Herrgård"`, `festival: "Katrineholm Jazz- och Bluesfestival"`. Next year's program appears in spring — re-check then |
 | 23 | Gotlandsmusiken | https://www.gotlandsmusiken.se/ | Gotland's regional music institution. Not a listings source in its own right, but the **only place the venues of its multi-date tours appear** — Nortic sells such tours as one event with `venue: null` and `nr_of_shows: 5`. When a Nortic row has no venue and `organizer_name: "Gotlandsmusiken"`, look the tour up here and split it into one concert per stop (bygdegårdar across Gotland → city `Gotland`) |
 | 24 | World of Volvo | https://www.worldofvolvo.com/sv/event/ | Göteborg (Ceno Brasserie). **Restructured Dec 2026:** `/sv/live/` redirects to `/sv/event/`, the old event pages 404 and the sitemap no longer lists them. The listing loads from `POST https://www.worldofvolvo.com/api/events/find/` with JSON body `{"take":200,"skip":0}` — filter that for concerts. The weekly free **Thursday Jazz** (Thursdays 19:00, Ceno Brasserie, `price: "Fri entré"`) was not scheduled in Dec 2026; if it returns, don't use the 149 kr exhibition-add-on tickster links as `ticketUrl`. Ticketed concerts carry a real `tickster.worldofvolvo.com` link |
+| 25 | goteborg.com | https://www.goteborg.com/evenemang | The city's event calendar, **scripted** (`goteborg`). Open WordPress REST at `https://cms.goteborg.com/wp-json/wp/v2/events?search=jazz&lang=sv&per_page=100`; `information.dates[].start`, `information.place.title`, `information.contact.tickets`. The only feed for Folkteatern, Stora Teatern, Musikens Hus and Contrast Public House. The search also matches body text, so rows without a jazz word in title/excerpt go to review |
+| 26 | Stampen | https://www.stampen.se/program/ | Gamla Stan, **scripted** (`stampen`). REST `/wp-json/wp/v2/mec-events` has no dates, so each recent event page's Event JSON-LD gives `startDate`. Program runs only ~2 weeks ahead — weekly runs matter. Mostly blues/funk/rockabilly; only jazz nights are kept (the rest land in skipped.json) |
+| 27 | Kulturhuset Stadsteatern | https://kulturhusetstadsteatern.se/ | **Scripted** (`kulturhuset`). `/sitemap.xml` → `/konserter/*` pages (~40), each with Event JSON-LD (start time, stage, AggregateOffer price, ticket link). Jazz in the title → ready; jazz only in the description → review |
+| 28 | Västmanlandsmusiken | https://vastmanlandsmusiken.se/ | Västerås Konserthus, **scripted** (`vastmanland`). REST `/wp-json/wp/v2/event?genre=246` (Jazz) has no dates; each page has `tisdag \| 26/1 \| 2027 \| 19:00 \| – 20:45 \| Venue, Stage \| Pris: …` blocks. Västerås Jazzfestival (early April) shares one package ticket URL across days |
 
 ## Nortic API
 

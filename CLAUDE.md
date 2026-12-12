@@ -96,6 +96,10 @@ The site aggregates concerts from these Swedish jazz venues:
 9. **Nortic** - https://www.nortic.se/ (national ticket platform; via its open search API — also the only working route to Fasching's full calendar)
 10. **Katrineholm Jazz- och Bluesfestival** - https://www.katrineholmjazz.se/
 11. **World of Volvo** - https://www.worldofvolvo.com/sv/live/ (Göteborg; weekly free "Thursday Jazz" at Ceno Brasserie — event pages come from the sitemap)
+12. **goteborg.com** - https://www.goteborg.com/evenemang (Göteborg's city calendar; Folkteatern, Stora Teatern, Musikens Hus, Contrast)
+13. **Stampen** - https://www.stampen.se/program/ (Stockholm; ~2 weeks ahead only)
+14. **Kulturhuset Stadsteatern** - https://kulturhusetstadsteatern.se/ (Stockholm)
+15. **Västmanlandsmusiken** - https://vastmanlandsmusiken.se/ (Västerås Konserthus, Västerås Jazzfestival)
 
 The full source list, per-venue quirks and the Nortic API details live in the
 skill: `.claude/skills/jazz-concert-scraper/SKILL.md`.
